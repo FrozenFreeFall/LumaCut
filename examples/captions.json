@@ -1,0 +1,14 @@
+{
+  "project": {"name":"四秒日记","width":640,"height":360,"fps":25},
+  "actions": [
+    {"action":"media.import","id":"source","file":"source.mp4"},
+    {"action":"clip.add","id":"shot","media":"source","track":"V1","in":0,"out":4000},
+    {"action":"cover","time":1200,"output":"captions-cover.jpg","title":"四秒日记","fontSize":48,"color":"#FFF7DC"},
+    {"action":"subtitle.add","id":"opening","start":160,"end":1880,"text":"按下录制的那一刻，"},
+    {"action":"subtitle.add","id":"closing","start":2000,"end":3840,"text":"今天就有了回放键。"},
+    {"action":"subtitle.style","track":"T1","fontSize":68,"outline":0,"textColor":"#FFFFFF","textBackground":"#B0101722","y":0.335,"animation":"fade"},
+    {"action":"subtitle.export","track":"T1","output":"captions.srt"},
+    {"action":"project.save","file":"captions.lcproj"},
+    {"action":"export","output":"captions.mp4","subtitles":"burn","preset":"veryfast","title":"四秒日记","cover":"captions-cover.jpg"}
+  ]
+}

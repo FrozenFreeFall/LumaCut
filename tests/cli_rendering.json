@@ -1,0 +1,13 @@
+{
+  "project": {"name":"CLI 渲染测试","width":320,"height":180,"fps":25},
+  "actions": [
+    {"action":"media.import","id":"m001","file":"$VIDEO"},
+    {"action":"clip.add","id":"c001","media":"m001","track":"V1"},
+    {"action":"snapshot","time":250,"output":"$PNG"},
+    {"action":"cover","time":250,"output":"$COVER","title":"导出测试","fontSize":24,"color":"#ffffff"},
+    {"action":"preview","start":500,"end":1500,"output":"$PREVIEW","width":160,"height":90},
+    {"action":"export","output":"$MP4","format":"mp4","preset":"ultrafast","cover":"$COVER","title":"留白测试"},
+    {"action":"quality.check","file":"$MP4","blackMs":500,"silenceMs":500},
+    {"action":"export","output":"$WAV","track":"V1","start":0,"end":1000}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "project": {"name":"双镜头剪辑","width":960,"height":540,"fps":25},
+  "actions": [
+    {"action":"media.import","id":"source","file":"source.mp4"},
+    {"action":"clip.add","id":"wide","media":"source","track":"V1","in":0,"out":1600},
+    {"action":"clip.add","id":"detail","media":"source","track":"V1","in":2080,"out":4000},
+    {"action":"clip.color","ids":["wide","detail"],"preset":"warm","contrast":1.06,"saturation":0.95},
+    {"action":"clip.effect","id":"detail","vignette":0.18,"sharpen":0.22},
+    {"action":"clip.transition","id":"detail","type":"cross","duration":320},
+    {"action":"clip.audio","ids":["wide","detail"],"volume":0.88,"bass":-1.5,"middle":1.5,"compressor":true,"limiter":true},
+    {"action":"clip.audio","id":"wide","fadeInMs":200,"fadeOutMs":80},
+    {"action":"clip.audio","id":"detail","fadeInMs":80,"fadeOutMs":360},
+    {"action":"keyframe.set","id":"wide","time":0,"scale":1},
+    {"action":"keyframe.set","id":"wide","time":1600,"scale":1.1,"easing":"inout"},
+    {"action":"keyframe.set","id":"detail","time":0,"scale":1.3,"x":-0.04},
+    {"action":"keyframe.set","id":"detail","time":1920,"scale":1.15,"x":0.03,"easing":"out"},
+    {"action":"project.save","file":"montage.lcproj"},
+    {"action":"export","output":"montage-540p.mp4","preset":"veryfast","crf":19},
+    {"action":"export","output":"montage-270p.mp4","width":480,"height":270,"preset":"veryfast","crf":24}
+  ]
+}

@@ -5,7 +5,10 @@ param(
     [string]$FFmpegBin,
     [string]$BuildDir = "build/windows",
     [switch]$SkipTests,
-    [switch]$NoDeploy
+    [switch]$NoDeploy,
+    [switch]$BuildSetup,
+    [string]$WhisperDir,
+    [string]$DeployDir = "dist\LumaCut"
 )
 
 $ErrorActionPreference = "Stop"
@@ -33,6 +36,7 @@ try {
         $env:PATH = "$FFmpegBin;$env:PATH"
     }
     $env:PATH = "$qtBin;$env:PATH"
+    if (-not $env:QT_QPA_FONTDIR) { $env:QT_QPA_FONTDIR = Join-Path $env:WINDIR "Fonts" }
     $configure = @("-S", ".", "-B", $BuildDir, "-G", "Ninja",
         "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_PREFIX_PATH=$QtRoot")
     if ((Split-Path $QtRoot -Leaf) -match "mingw" -or $MingwBin) {
@@ -52,14 +56,20 @@ try {
     if (-not $NoDeploy) {
         $ffmpeg = (Get-Command ffmpeg.exe -CommandType Application | Select-Object -First 1).Source
         $ffprobe = (Get-Command ffprobe.exe -CommandType Application | Select-Object -First 1).Source
+        $version = & $ffmpeg -version | Select-Object -First 1
+        if ($version -match 'version n?(\d+)\.(\d+)' -and [version]"$($Matches[1]).$($Matches[2])" -lt [version]"7.1") {
+            throw "LumaCut composition requires FFmpeg 7.1 or later (found $version)."
+        }
         $encoders = & $ffmpeg -hide_banner -encoders
         if (-not ($encoders -match '\blibx264\b')) {
             Write-Warning "No libx264 encoder. Select a compatible hardware encoder or provide a different -FFmpegBin."
         }
-        $dest = Join-Path $PSScriptRoot "dist\LumaCut"
-        New-Item -ItemType Directory -Path $dest -Force | Out-Null
-        Copy-Item -LiteralPath "$BuildDir\LumaCut.exe" -Destination $dest -Force
-        Invoke-BuildStep "$qtBin\windeployqt.exe" @("--release", "--compiler-runtime", "--translations", "zh_CN", "$dest\LumaCut.exe")
+        $dest = (New-Item -ItemType Directory -Path $DeployDir -Force).FullName
+        Copy-Item -LiteralPath "$BuildDir\LumaCut.exe","$BuildDir\LumaCut-CLI.exe" -Destination $dest -Force
+        Invoke-BuildStep "$qtBin\windeployqt.exe" @("--release", "--compiler-runtime", "--translations", "zh_CN",
+            "$dest\LumaCut.exe", "$dest\LumaCut-CLI.exe")
+        # Optional fallback for hosts that explicitly request QT_QPA_PLATFORM=offscreen.
+        Copy-Item -LiteralPath "$QtRoot\plugins\platforms\qoffscreen.dll" -Destination "$dest\platforms" -Force
         foreach ($tool in @($ffmpeg, $ffprobe)) {
             if ((Split-Path $tool -Parent) -ne $dest) {
                 Copy-Item -LiteralPath $tool -Destination $dest -Force
@@ -70,7 +80,29 @@ try {
                 Copy-Item -LiteralPath (Join-Path (Split-Path $cxx -Parent) $dll) -Destination $dest -Force
             }
         }
+        if ($WhisperDir) {
+            $source = (Resolve-Path -LiteralPath $WhisperDir).Path
+            if (-not (Test-Path -LiteralPath "$source\whisper-cli.exe")) {
+                throw "whisper-cli.exe missing in $source"
+            }
+            $speech = Join-Path $dest "whisper"
+            New-Item -ItemType Directory -Force -Path $speech | Out-Null
+            if ($source -ne $speech) {
+                Get-ChildItem -LiteralPath $source -File |
+                    Where-Object { $_.Extension -in ".bin", ".dll", ".txt" -or $_.Name -eq "whisper-cli.exe" } |
+                    Copy-Item -Destination $speech -Force
+            }
+        }
+        Copy-Item -LiteralPath "README.md","LICENSE","LumaCut-Windows.png","THIRD_PARTY.md","CLI.md","SKILL.md","schema.json" -Destination $dest -Force
+        $exampleDir = Join-Path $dest "examples"
+        New-Item -ItemType Directory -Path $exampleDir -Force | Out-Null
+        Get-ChildItem -LiteralPath "examples" -Filter "*.json" -File | Copy-Item -Destination $exampleDir -Force
+        $licenseDir = Join-Path $dest "licenses"
+        New-Item -ItemType Directory -Path $licenseDir -Force | Out-Null
+        Get-ChildItem -LiteralPath "packaging\licenses" -Filter "*.txt" -File | Copy-Item -Destination $licenseDir -Force
+        if ($BuildSetup) { & "$PSScriptRoot\packaging\build-setup.ps1" -DeployDir $dest }
         Write-Host "Ready: $dest\LumaCut.exe"
+        Write-Host "Ready: $dest\LumaCut-CLI.exe"
     }
 }
 finally {

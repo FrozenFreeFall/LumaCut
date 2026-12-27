@@ -43,9 +43,18 @@ int main(int argc, char **argv) {
     project.height = 180;
     project.fps = 25;
     project.library = {rb, green};
-    project.clips = {{rb, 200, 1000, 1.0, 1.0, {}},
-                     {rb, 1000, 1800, 1.25, 0.5, "Second"},
-                     {green, 100, 800, 1.0, 0.0, {}}};
+    auto shot = [](const Media &media, qint64 startMs, qint64 endMs) {
+        Clip clip;
+        clip.media = media;
+        clip.inMs = startMs;
+        clip.outMs = endMs;
+        return clip;
+    };
+    project.clips = {shot(rb, 200, 1000), shot(rb, 1000, 1800), shot(green, 100, 800)};
+    project.clips[1].speed = 1.25;
+    project.clips[1].volume = .5;
+    project.clips[1].caption = "Second";
+    project.clips[2].volume = 0;
 
     QString error;
     bool track = false, split = false, switched = false, backwards = false;
@@ -118,6 +127,85 @@ int main(int argc, char **argv) {
     })) return 1;
     preview.pause();
     if (preview.isPlaying()) return 1;
+
+    make.start(ffmpeg, {"-hide_banner", "-encoders"});
+    if (!make.waitForFinished(5000) || !make.readAllStandardOutput().contains(" libx264 ")) {
+        qWarning() << "Skipping multi-track preview because libx264 is missing";
+        return 77;
+    }
+    // The green inset crosses the five-second renderer boundary, where V1
+    // switches from red to blue. Check the inset AND the underlying layer.
+    const auto base = shot(rb, 0, 2000);
+    auto inset = shot(green, 0, 800);
+    inset.track = 1;
+    inset.startMs = 4600;
+    inset.scale = .5;
+    project.clips = {base, base, base, inset};
+    project.loop = true;
+    project.rangeIn = 4650;
+    project.rangeOut = 5550;
+    auto border = [&] {
+        const QImage image = preview.grab().toImage();
+        return image.pixelColor(image.width() / 8, image.height() / 2);
+    };
+    // Cross-file playback can swap the active and preloaded players.
+    for (auto *candidate : preview.findChildren<QMediaPlayer *>())
+        if (candidate->videoOutput()) player=candidate;
+    if (!player->videoOutput()) return 1;
+    preview.setProject(project, 4800, 2);
+    if (!waitFor("composited inset before window boundary", [&] {
+        return color().green() > 200 && border().red() > 200 &&
+               qAbs(player->position() - 4800) < 100;
+    })) return 1;
+    const auto firstWindow = player->source();
+    preview.seek(5200);
+    if (!waitFor("composited inset after window boundary", [&] {
+        return color().green() > 200 && border().blue() > 200 &&
+               player->source() != firstWindow && qAbs(player->position() - 200) < 100;
+    })) return 1;
+    preview.seek(5800);
+    if (!waitFor("end of timed inset", [&] {
+        return color().blue() > 200 && border().blue() > 200 && preview.position() == 5800;
+    })) return 1;
+    // Start from outside the loop and require two complete wraps. Cached
+    // windows must play again with the local decoder clock reset on each lap.
+    int wraps = 0;
+    bool crossed = false, outside = false;
+    const auto watch = QObject::connect(&preview, &Preview::positionChanged, &app, [&](qint64 ms) {
+        if (ms < project.rangeIn || ms >= project.rangeOut) outside = true;
+        if (ms >= 5100) crossed = true;
+        if (crossed && ms == project.rangeIn) {
+            ++wraps;
+            crossed = false;
+        }
+    });
+    preview.togglePlayback();
+    if (!waitFor("multi-track loop across render windows", [&] {
+        return wraps >= 2 && preview.isPlaying() && player->source() == firstWindow &&
+               color().green() > 200 && border().red() > 200;
+    })) return 1;
+    QObject::disconnect(watch);
+    preview.pause();
+    if (outside) {
+        qCritical() << "Playback escaped the selected loop range";
+        return 1;
+    }
+    // A caption outside the current render window must not replace its file.
+    Clip later;
+    later.media={"",604800000,0,0,false,MediaKind::Text};
+    later.track=3;later.startMs=5600;later.outMs=300;later.caption="局部更新";
+    project.clips.append(later);
+    preview.setProject(project,4800,2);
+    if (!waitFor("local edits keep the first window",[&]{
+        return player->source()==firstWindow && color().green()>200;
+    })) return 1;
+    project.clips.removeLast();
+    // A revision affecting the current window must discard that composite.
+    project.tracks[1].hidden = true;
+    preview.setProject(project, 4800, 2);
+    if (!waitFor("hidden track invalidates composite", [&] {
+        return color().red() > 200 && border().red() > 200 && player->source() != firstWindow;
+    })) return 1;
     preview.setProject(Project{}, 500);
     preview.togglePlayback();
     return preview.position() == 0 && !preview.isPlaying() ? 0 : 1;

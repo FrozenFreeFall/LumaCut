@@ -43,7 +43,12 @@ void editing()
     CHECK(p.indexAt(p.duration()) == 2);
     CHECK(timeCode(3723004) == "01:02:03.004");
     CHECK(!p.split(-1) && !p.split(p.duration()) && !p.split(2000));
-    CHECK(!p.split(2049) && !p.split(3951));  // Only 98 source milliseconds left.
+    CHECK(!p.split(2001) && !p.split(3999));
+    Project frame=p;
+    frame.fps=30;
+    CHECK(frame.split(2033) && frame.clips[1].duration()==33);
+    CHECK(frame.clips[1].id!=frame.clips[2].id);
+    CHECK(frame.split(2067) && frame.clips[2].duration()==34);
     CHECK(p.clips.size() == 3 && p.duration() == 5500);
 
     // 750 timeline ms at 2x equals 1500 source ms after the existing in-point.
@@ -58,7 +63,7 @@ void editing()
 
     CHECK(!p.trim(-1, 0, 1000) && !p.trim(int(p.clips.size()), 0, 1000));
     CHECK(!p.trim(1, -1, 400) && !p.trim(1, 350, 8001));
-    CHECK(!p.trim(1, 400, 499) && !p.trim(1, 500, 400));
+    CHECK(!p.trim(1, 400, 401) && !p.trim(1, 500, 400));
     CHECK(!p.trim(1, 350, 1250));
     CHECK(p.clips[1].inMs == 350 && p.clips[1].outMs == 1250);
     CHECK(p.trim(1, 500, 600));
@@ -76,6 +81,107 @@ void editing()
     CHECK(longEdit.split(2419200400LL) && longEdit.clips[2].inMs == 100);
 }
 
+void independentTracks() {
+    QTemporaryDir temp;
+    CHECK(temp.isValid());
+    auto p=sample(QDir(temp.path()));
+    QString error;
+    // A v1 project has no tracks, placement or effects.
+    auto path=temp.filePath("旧版.lcproj");
+    CHECK(p.save(path,error));
+    QFile f(path);
+    CHECK(f.open(QIODevice::ReadOnly));
+    auto obj=QJsonDocument::fromJson(f.readAll()).object();
+    f.close();
+    obj["version"]=1;
+    obj.remove("tracks");
+    CHECK(f.open(QIODevice::WriteOnly));
+    CHECK(f.write(QJsonDocument(obj).toJson())>0);
+    f.close();
+    Project old;
+    CHECK(old.load(path,error) && old.duration()==p.duration() && old.tracks.size()==9);
+    const auto srt=temp.filePath("解说.srt");
+    QFile subtitles(srt);
+    CHECK(subtitles.open(QIODevice::WriteOnly));
+    subtitles.write("1\r\n00:00:01,200 --> 00:00:02,500\r\n第一行\r\n第二行\r\n\r\n"
+                    "2\r\n00:00:06,000 --> 00:00:07,800\r\n结尾\r\n");
+    subtitles.close();
+    QVector<Clip> cues;
+    CHECK(readSrt(srt,cues,error) && cues.size()==2);
+    CHECK(cues[0].caption=="第一行\n第二行");
+    for (auto &c : p.clips) c.caption.clear();
+    p.clips.insert(1,cues.first());
+    p.clips.append(cues.last());
+    p.clips[1].highlight=true;
+    p.clips[1].shadow=true;
+    p.clips[1].fontSize=72;
+    p.clips[1].outline=3;
+    p.clips[1].keys={{0,-.1,.2,.5,0,1,1},{1000,.1,.2,1,0,.5,1}};
+    p.clips[1].textBackground="#7f202020";
+    p.tracks[1].locked=true;
+    p.tracks[2].hidden=true;
+    p.markers={1200,5500};
+    p.rangeIn=1200;p.rangeOut=5500;p.loop=true;
+    p.clips[0].reverse=true;p.clips[0].lut=temp.filePath("效果.cube");
+    p.clips[0].chroma="#00ff00";
+    Media audio{temp.filePath("voice.wav"),2500,0,0,true,MediaKind::Audio};
+    p.library.append(audio);
+    Clip voice;
+    voice.media=audio;voice.track=6;voice.startMs=1000;voice.outMs=2500;voice.volume=1.5;
+    p.clips.append(voice);
+    CHECK(p.startOf(2)==2000 && p.startOf(1)==1200 && p.mainDuration()==5500);
+    CHECK(p.indexAt(2100)==2 && p.indexAt(6500)==-1 && p.duration()==7800);
+    CHECK(p.save(path,error));
+    Project loaded;
+    CHECK(loaded.load(path,error));
+    CHECK(loaded.clips.last().volume==1.5 && loaded.clips.last().isAudio());
+    CHECK(loaded.clips[1].highlight && loaded.clips[1].fontSize==72 && loaded.clips[1].shadow);
+    CHECK(loaded.clips[1].keys.size()==2 && loaded.clips[1].at(500).scale==.75);
+    CHECK(loaded.clips[0].reverse && loaded.clips[0].lut==p.clips[0].lut);
+    CHECK(loaded.loop && loaded.rangeOut==5500 && loaded.markers==p.markers);
+    CHECK(loaded.tracks[1].locked && loaded.tracks[2].hidden);
+    auto title=cues.first(); title.track=4; title.caption="不是对白";
+    loaded.clips.append(title);
+    CHECK(writeSrt(srt,loaded,error) && readSrt(srt,cues,error) && cues.size()==2);
+    CHECK(cues.last().startMs==6000 && cues.last().outMs==1800);
+    CHECK(writeSrt(srt,loaded,error,-1) && readSrt(srt,cues,error) && cues.size()==3);
+    loaded.clips.removeLast();
+    CHECK(loaded.split(1700,1) && loaded.clips[2].startMs==1700);
+    CHECK(loaded.clips[2].at(0).scale==.75 && loaded.duration()==7800);
+    CHECK(loaded.split(500,0) && loaded.clips[0].inMs==1000 && loaded.clips[1].outMs==1000);
+    CHECK(loaded.save(path,error) && p.load(path,error));
+    p.clips[0].freeze=true;
+    CHECK(!p.save(path,error));
+    CHECK(loaded.load(path,error));
+}
+
+void longProject() {
+    Project p;
+    QTemporaryDir folder;
+    CHECK(folder.isValid());
+    int n=0;
+    while (n<2000) {
+        Media m{folder.filePath(QString("clip-%1.mp4").arg(n++)),6000,3840,2160,true};
+        p.library.append(m);
+        Clip c;c.media=m;c.outMs=6000;p.clips.append(c);
+    }
+    for (int i=0;i<12000;++i) {
+        Clip text;
+        text.media={"",604800000,0,0,false,MediaKind::Text};
+        text.outMs=800;text.startMs=i*1000LL;text.track=3;text.caption=QString::number(i);
+        p.clips.append(text);
+    }
+    CHECK(p.duration()==12000000);
+    const auto signature=p.previewKey(0,5000);
+    auto changed=p;
+    changed.clips.last().caption="最后一条";
+    CHECK(changed.previewKey(0,5000)==signature);
+    CHECK(changed.previewKey(11995000,12000000)!=p.previewKey(11995000,12000000));
+    QString error;Project live;
+    const auto path=folder.filePath("long.lcproj");
+    CHECK(changed.save(path,error) && live.load(path,error) && live.clips.size()==14000);
+    CHECK(live.duration()==p.duration() && live.clips.last().caption=="最后一条");
+}
 void persistence()
 {
     QTemporaryDir temp;
@@ -138,7 +244,8 @@ void persistence()
     bad["library"] = QJsonArray{library.at(0), library.at(0)};
     reject(QJsonDocument(bad).toJson());
     const QJsonObject badValues{{"source", 2}, {"in", -1}, {"out", 8001}, {"speed", 0},
-                                {"volume", 1.5}, {"caption", QString(101, 'x')}};
+                                {"volume", 4.1}, {"caption", QString(101, 'x')}, {"scale", -1},
+                                {"track", 9}, {"cropLeft", 1}};
     for (auto it = badValues.begin(); it != badValues.end(); ++it) {
         bad = json;
         auto edits = bad["clips"].toArray();
@@ -157,6 +264,8 @@ int main(int argc, char **argv)
     try {
         editing();
         persistence();
+        independentTracks();
+        longProject();
         qInfo() << "Timeline and project checks passed.";
         return 0;
     } catch (const std::exception &e) {

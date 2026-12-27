@@ -1,0 +1,3957 @@
+{
+  "$defs": {
+    "action": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "在文字轨添加调整图层，默认 T2，时长默认 3000 毫秒。opacity 控制调色强度。",
+          "properties": {
+            "action": {
+              "const": "adjustment.add"
+            },
+            "blur": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            "brightness": {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            "contrast": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "number"
+            },
+            "duration": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 315964800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "exposure": {
+              "maximum": 3,
+              "minimum": -3,
+              "type": "number"
+            },
+            "hue": {
+              "maximum": 360,
+              "minimum": -360,
+              "type": "number"
+            },
+            "id": {
+              "type": "string"
+            },
+            "lut": {
+              "type": "string"
+            },
+            "lutStrength": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "mosaic": {
+              "maximum": 200,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "opacity": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "preset": {
+              "enum": [
+                "plain",
+                "warm",
+                "cool",
+                "mono",
+                "film"
+              ],
+              "type": "string"
+            },
+            "saturation": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "number"
+            },
+            "sharpen": {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
+            "start": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "temperature": {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            "track": {
+              "type": "string"
+            },
+            "vignette": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "adjustment.add",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "移动后段 to，使其与前段 from 交叉淡化 duration 毫秒。需要两个独立音频片段。",
+          "properties": {
+            "action": {
+              "const": "audio.crossfade"
+            },
+            "duration": {
+              "maximum": 60000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "from": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "to": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "duration",
+            "from",
+            "to"
+          ],
+          "title": "audio.crossfade",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "请求停止同一会话指定的任务。",
+          "properties": {
+            "action": {
+              "const": "cancel"
+            },
+            "job": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "cancel",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "列出命令、限制及本机依赖，probe=true 实测编码器。",
+          "properties": {
+            "action": {
+              "const": "capabilities"
+            },
+            "probe": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "capabilities",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "创建具名还原点。",
+          "properties": {
+            "action": {
+              "const": "checkpoint"
+            },
+            "name": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "name"
+          ],
+          "title": "checkpoint",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按原片 [in,out) 选段。视频默认 V1，音频默认 A3。省略 start 追加，有 start 默认放置。V1 磁吸，insert 在副轨推开后续，overwrite 覆盖指定时段",
+          "properties": {
+            "action": {
+              "const": "clip.add"
+            },
+            "id": {
+              "type": "string"
+            },
+            "in": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "media": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "mode": {
+              "enum": [
+                "append",
+                "insert",
+                "overwrite",
+                "place"
+              ],
+              "type": "string"
+            },
+            "out": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "start": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "track": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "media"
+          ],
+          "title": "clip.add",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "指定 id 或 ids。volume 以 1 为原音量，EQ 为 dB，pitch 为半音。audioStream 从 0 开始。duck 在 A2 发声时降低本片段音量。",
+          "oneOf": [
+            {
+              "required": [
+                "id"
+              ]
+            },
+            {
+              "required": [
+                "ids"
+              ]
+            }
+          ],
+          "properties": {
+            "action": {
+              "const": "clip.audio"
+            },
+            "audioStream": {
+              "maximum": 1023,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "bass": {
+              "maximum": 18,
+              "minimum": -18,
+              "type": "number"
+            },
+            "compressor": {
+              "type": "boolean"
+            },
+            "denoise": {
+              "type": "boolean"
+            },
+            "duck": {
+              "type": "boolean"
+            },
+            "fadeInMs": {
+              "maximum": 3600000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "fadeOutMs": {
+              "maximum": 3600000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "id": {
+              "type": "string"
+            },
+            "ids": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "limiter": {
+              "type": "boolean"
+            },
+            "middle": {
+              "maximum": 18,
+              "minimum": -18,
+              "type": "number"
+            },
+            "normalize": {
+              "type": "boolean"
+            },
+            "pan": {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            "pitch": {
+              "maximum": 12,
+              "minimum": -12,
+              "type": "number"
+            },
+            "treble": {
+              "maximum": 18,
+              "minimum": -18,
+              "type": "number"
+            },
+            "voiceFx": {
+              "enum": [
+                "none",
+                "phone",
+                "echo",
+                "room",
+                "robot"
+              ],
+              "type": "string"
+            },
+            "volume": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "clip.audio",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "指定 id 或 ids。先应用预设，再覆盖单项。lut 指本地 .cube 文件，none 清除。",
+          "oneOf": [
+            {
+              "required": [
+                "id"
+              ]
+            },
+            {
+              "required": [
+                "ids"
+              ]
+            }
+          ],
+          "properties": {
+            "action": {
+              "const": "clip.color"
+            },
+            "brightness": {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            "contrast": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "number"
+            },
+            "exposure": {
+              "maximum": 3,
+              "minimum": -3,
+              "type": "number"
+            },
+            "hue": {
+              "maximum": 360,
+              "minimum": -360,
+              "type": "number"
+            },
+            "id": {
+              "type": "string"
+            },
+            "ids": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "lut": {
+              "type": "string"
+            },
+            "lutStrength": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "preset": {
+              "enum": [
+                "plain",
+                "warm",
+                "cool",
+                "mono",
+                "film"
+              ],
+              "type": "string"
+            },
+            "saturation": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "number"
+            },
+            "temperature": {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "clip.color",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按片段 ID 数组创建复合片段，保留内部片段 ID，最多嵌套八层",
+          "properties": {
+            "action": {
+              "const": "clip.compound"
+            },
+            "ids": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "action",
+            "ids"
+          ],
+          "title": "clip.compound",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按 media 素材 ID 数组顺序在 V1 末尾拼接，trimStart、trimEnd 指每段去掉的片头和片尾毫秒数",
+          "properties": {
+            "action": {
+              "const": "clip.concat"
+            },
+            "media": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "trimEnd": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "trimStart": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "media"
+          ],
+          "title": "clip.concat",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "复制到 start，默认紧接所选区间。默认复制编组和关联，单个片段可指定目标轨道",
+          "properties": {
+            "action": {
+              "const": "clip.copy"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "newId": {
+              "type": "string"
+            },
+            "related": {
+              "type": "boolean"
+            },
+            "start": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "track": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "clip.copy",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "将 source 属性复制到 id 或 ids。groups 是 transform、crop、color、effects、audio、transition、keys、text、speed 的子集。关键帧按时长缩放，保留目标文字。",
+          "oneOf": [
+            {
+              "required": [
+                "id"
+              ]
+            },
+            {
+              "required": [
+                "ids"
+              ]
+            }
+          ],
+          "properties": {
+            "action": {
+              "const": "clip.copyAttributes"
+            },
+            "groups": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "ids": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "source": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "groups",
+            "source"
+          ],
+          "title": "clip.copyAttributes",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "起点、中点、终点速度平滑插值，生成至多 24 段，原 ID 保留在首段",
+          "properties": {
+            "action": {
+              "const": "clip.curve"
+            },
+            "begin": {
+              "maximum": 4,
+              "minimum": 0.25,
+              "type": "number"
+            },
+            "end": {
+              "maximum": 4,
+              "minimum": 0.25,
+              "type": "number"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "middle": {
+              "maximum": 4,
+              "minimum": 0.25,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action",
+            "begin",
+            "end",
+            "id",
+            "middle"
+          ],
+          "title": "clip.curve",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "从时间线删除片段，默认带上编组、关联和复合成员，保留素材文件",
+          "properties": {
+            "action": {
+              "const": "clip.delete"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "related": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "clip.delete",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "分离原声并关联，默认 A1。all=true 为各音流新建音频轨，newId 用于第一条",
+          "properties": {
+            "action": {
+              "const": "clip.detach"
+            },
+            "all": {
+              "type": "boolean"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "newId": {
+              "type": "string"
+            },
+            "track": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "clip.detach",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "指定 id 或 ids。chroma 用 #RRGGBB 或 none。region 开启局部区域，X/Y 为中心，W/H 为宽高，均为比例。polygon 为 3 至 128 个 [x,y]，tracking 为 2 至 256 个 [源毫秒,x,y]。传空数组清除路径。",
+          "oneOf": [
+            {
+              "required": [
+                "id"
+              ]
+            },
+            {
+              "required": [
+                "ids"
+              ]
+            }
+          ],
+          "properties": {
+            "action": {
+              "const": "clip.effect"
+            },
+            "blend": {
+              "enum": [
+                "normal",
+                "multiply",
+                "screen",
+                "overlay",
+                "softlight",
+                "addition",
+                "difference"
+              ],
+              "type": "string"
+            },
+            "blur": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            "chroma": {
+              "type": "string"
+            },
+            "feather": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "id": {
+              "type": "string"
+            },
+            "ids": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "mask": {
+              "enum": [
+                "none",
+                "rect",
+                "circle",
+                "linear",
+                "polygon"
+              ],
+              "type": "string"
+            },
+            "maskInvert": {
+              "type": "boolean"
+            },
+            "mosaic": {
+              "maximum": 200,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "optical": {
+              "type": "boolean"
+            },
+            "polygon": {
+              "type": "array"
+            },
+            "region": {
+              "type": "boolean"
+            },
+            "regionH": {
+              "maximum": 1,
+              "minimum": 0.005,
+              "type": "number"
+            },
+            "regionW": {
+              "maximum": 1,
+              "minimum": 0.005,
+              "type": "number"
+            },
+            "regionX": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "regionY": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "sharpen": {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
+            "similarity": {
+              "maximum": 1,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "stabilize": {
+              "type": "boolean"
+            },
+            "tracking": {
+              "type": "array"
+            },
+            "vignette": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "clip.effect",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "叠加层或文字 id 跟随主轨视频 source。tracking 用 2 至 256 个 [源毫秒,x,y] 比例坐标，默认沿用源路径。",
+          "properties": {
+            "action": {
+              "const": "clip.follow"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "source": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "tracking": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "action",
+            "id",
+            "source"
+          ],
+          "title": "clip.follow",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按时间线毫秒 time 插入主轨定格，duration 默认 2000 毫秒",
+          "properties": {
+            "action": {
+              "const": "clip.freeze"
+            },
+            "duration": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "newId": {
+              "type": "string"
+            },
+            "time": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "id",
+            "time"
+          ],
+          "title": "clip.freeze",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按片段 ID 数组编组，包含已有的关联成员",
+          "properties": {
+            "action": {
+              "const": "clip.group"
+            },
+            "ids": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "action",
+            "ids"
+          ],
+          "title": "clip.group",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按片段 ID 数组建立关联，移动和分割时跟随",
+          "properties": {
+            "action": {
+              "const": "clip.link"
+            },
+            "ids": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "action",
+            "ids"
+          ],
+          "title": "clip.link",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "移动到 start 或同类轨道。V1 对齐剩余主轨最近切点。默认带上编组和关联，跨轨请设 related=false",
+          "properties": {
+            "action": {
+              "const": "clip.move"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "related": {
+              "type": "boolean"
+            },
+            "start": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "track": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "clip.move",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按 ids 中的片段 ID 重新排列 V1，须提供完整顺序",
+          "properties": {
+            "action": {
+              "const": "clip.reorder"
+            },
+            "ids": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "action",
+            "ids"
+          ],
+          "title": "clip.reorder",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "从新素材的 in 毫秒处替换，保留时间线时长、效果和关键帧",
+          "properties": {
+            "action": {
+              "const": "clip.replace"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "in": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "media": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id",
+            "media"
+          ],
+          "title": "clip.replace",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "设置倒放，enabled 默认为 true",
+          "properties": {
+            "action": {
+              "const": "clip.reverse"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "clip.reverse",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "设置绝对播放速度，1 为原速",
+          "properties": {
+            "action": {
+              "const": "clip.speed"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "speed": {
+              "maximum": 4,
+              "minimum": 0.25,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action",
+            "id",
+            "speed"
+          ],
+          "title": "clip.speed",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "在时间线毫秒 time 同步分割片段及其关联，所选片段右半段可指定 newId",
+          "properties": {
+            "action": {
+              "const": "clip.split"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "newId": {
+              "type": "string"
+            },
+            "time": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "id",
+            "time"
+          ],
+          "title": "clip.split",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "指定 id 或 ids。中心为 (0,0)，x、y 分别相对画布宽高。裁切用比例。motion 重建运动关键帧。",
+          "oneOf": [
+            {
+              "required": [
+                "id"
+              ]
+            },
+            {
+              "required": [
+                "ids"
+              ]
+            }
+          ],
+          "properties": {
+            "action": {
+              "const": "clip.transform"
+            },
+            "cropBottom": {
+              "maximum": 0.98,
+              "minimum": 0,
+              "type": "number"
+            },
+            "cropLeft": {
+              "maximum": 0.98,
+              "minimum": 0,
+              "type": "number"
+            },
+            "cropRight": {
+              "maximum": 0.98,
+              "minimum": 0,
+              "type": "number"
+            },
+            "cropTop": {
+              "maximum": 0.98,
+              "minimum": 0,
+              "type": "number"
+            },
+            "flipH": {
+              "type": "boolean"
+            },
+            "flipV": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "ids": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "motion": {
+              "enum": [
+                "in",
+                "out",
+                "pan",
+                "fade",
+                "clear"
+              ],
+              "type": "string"
+            },
+            "opacity": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "rotation": {
+              "maximum": 3600,
+              "minimum": -3600,
+              "type": "number"
+            },
+            "scale": {
+              "maximum": 10,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "x": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            },
+            "y": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "clip.transform",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "在指定 id 的片段开头设置转场，duration 为毫秒，初始 500。cross 需要前一段保留素材余量。",
+          "properties": {
+            "action": {
+              "const": "clip.transition"
+            },
+            "duration": {
+              "maximum": 60000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "type": {
+              "enum": [
+                "none",
+                "fade",
+                "dissolve",
+                "slideleft",
+                "zoomin",
+                "fadewhite",
+                "fadeblack",
+                "cross"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id",
+            "type"
+          ],
+          "title": "clip.transition",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按原片毫秒 [in,out) 裁剪，未给出的一端保持不变",
+          "properties": {
+            "action": {
+              "const": "clip.trim"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "in": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "out": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "clip.trim",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "通过成员 ID 解除整个编组",
+          "properties": {
+            "action": {
+              "const": "clip.ungroup"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "clip.ungroup",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "通过成员 ID 解除整组关联",
+          "properties": {
+            "action": {
+              "const": "clip.unlink"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "clip.unlink",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "通过成员 ID 展开最外层复合片段",
+          "properties": {
+            "action": {
+              "const": "clip.unpack"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "clip.unpack",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "用 id 或 ids 数组修改属性。caption 设置片段字幕。颜色使用 #RRGGBB 或 #AARRGGBB。",
+          "oneOf": [
+            {
+              "required": [
+                "id"
+              ]
+            },
+            {
+              "required": [
+                "ids"
+              ]
+            }
+          ],
+          "properties": {
+            "action": {
+              "const": "clip.update"
+            },
+            "animation": {
+              "enum": [
+                "none",
+                "fade",
+                "slide",
+                "zoom",
+                "typewriter",
+                "bounce",
+                "scroll"
+              ],
+              "type": "string"
+            },
+            "audioStream": {
+              "maximum": 1023,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "bass": {
+              "maximum": 18,
+              "minimum": -18,
+              "type": "number"
+            },
+            "blend": {
+              "enum": [
+                "normal",
+                "multiply",
+                "screen",
+                "overlay",
+                "softlight",
+                "addition",
+                "difference"
+              ],
+              "type": "string"
+            },
+            "blur": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            "brightness": {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            "caption": {
+              "type": "string"
+            },
+            "chroma": {
+              "type": "string"
+            },
+            "compressor": {
+              "type": "boolean"
+            },
+            "contrast": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "number"
+            },
+            "cropBottom": {
+              "maximum": 0.98,
+              "minimum": 0,
+              "type": "number"
+            },
+            "cropLeft": {
+              "maximum": 0.98,
+              "minimum": 0,
+              "type": "number"
+            },
+            "cropRight": {
+              "maximum": 0.98,
+              "minimum": 0,
+              "type": "number"
+            },
+            "cropTop": {
+              "maximum": 0.98,
+              "minimum": 0,
+              "type": "number"
+            },
+            "denoise": {
+              "type": "boolean"
+            },
+            "duck": {
+              "type": "boolean"
+            },
+            "exposure": {
+              "maximum": 3,
+              "minimum": -3,
+              "type": "number"
+            },
+            "fadeInMs": {
+              "maximum": 3600000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "fadeOutMs": {
+              "maximum": 3600000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "feather": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "flipH": {
+              "type": "boolean"
+            },
+            "flipV": {
+              "type": "boolean"
+            },
+            "font": {
+              "type": "string"
+            },
+            "fontSize": {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "highlight": {
+              "type": "boolean"
+            },
+            "hue": {
+              "maximum": 360,
+              "minimum": -360,
+              "type": "number"
+            },
+            "id": {
+              "type": "string"
+            },
+            "ids": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "limiter": {
+              "type": "boolean"
+            },
+            "lut": {
+              "type": "string"
+            },
+            "lutStrength": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "mask": {
+              "enum": [
+                "none",
+                "rect",
+                "circle",
+                "linear",
+                "polygon"
+              ],
+              "type": "string"
+            },
+            "maskInvert": {
+              "type": "boolean"
+            },
+            "middle": {
+              "maximum": 18,
+              "minimum": -18,
+              "type": "number"
+            },
+            "mosaic": {
+              "maximum": 200,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "motion": {
+              "enum": [
+                "in",
+                "out",
+                "pan",
+                "fade",
+                "clear"
+              ],
+              "type": "string"
+            },
+            "normalize": {
+              "type": "boolean"
+            },
+            "opacity": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "optical": {
+              "type": "boolean"
+            },
+            "outline": {
+              "maximum": 40,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "outlineColor": {
+              "type": "string"
+            },
+            "pan": {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            "pitch": {
+              "maximum": 12,
+              "minimum": -12,
+              "type": "number"
+            },
+            "polygon": {
+              "type": "array"
+            },
+            "preset": {
+              "enum": [
+                "plain",
+                "warm",
+                "cool",
+                "mono",
+                "film"
+              ],
+              "type": "string"
+            },
+            "region": {
+              "type": "boolean"
+            },
+            "regionH": {
+              "maximum": 1,
+              "minimum": 0.005,
+              "type": "number"
+            },
+            "regionW": {
+              "maximum": 1,
+              "minimum": 0.005,
+              "type": "number"
+            },
+            "regionX": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "regionY": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "rotation": {
+              "maximum": 3600,
+              "minimum": -3600,
+              "type": "number"
+            },
+            "saturation": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "number"
+            },
+            "scale": {
+              "maximum": 10,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "shadow": {
+              "type": "boolean"
+            },
+            "sharpen": {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
+            "similarity": {
+              "maximum": 1,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "stabilize": {
+              "type": "boolean"
+            },
+            "temperature": {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            "textBackground": {
+              "type": "string"
+            },
+            "textColor": {
+              "type": "string"
+            },
+            "tracking": {
+              "type": "array"
+            },
+            "transition": {
+              "enum": [
+                "none",
+                "fade",
+                "dissolve",
+                "slideleft",
+                "zoomin",
+                "fadewhite",
+                "fadeblack",
+                "cross"
+              ],
+              "type": "string"
+            },
+            "transitionMs": {
+              "maximum": 60000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "treble": {
+              "maximum": 18,
+              "minimum": -18,
+              "type": "number"
+            },
+            "vignette": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "voiceFx": {
+              "enum": [
+                "none",
+                "phone",
+                "echo",
+                "room",
+                "robot"
+              ],
+              "type": "string"
+            },
+            "volume": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "number"
+            },
+            "x": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            },
+            "y": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "clip.update",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "截图并排版封面标题。标题中心 x、y 默认 0.5，字号按像素，color 使用 #RRGGBB，默认有半透明底色。",
+          "properties": {
+            "action": {
+              "const": "cover"
+            },
+            "alpha": {
+              "type": "boolean"
+            },
+            "backdrop": {
+              "type": "boolean"
+            },
+            "color": {
+              "type": "string"
+            },
+            "font": {
+              "type": "string"
+            },
+            "fontSize": {
+              "maximum": 1024,
+              "minimum": 4,
+              "type": "integer"
+            },
+            "height": {
+              "maximum": 8192,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "output": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "time": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "title": {
+              "type": "string"
+            },
+            "width": {
+              "maximum": 8192,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "x": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "y": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action",
+            "output"
+          ],
+          "title": "cover",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "预演 JSON 任务，等同 validate。",
+          "properties": {
+            "action": {
+              "const": "dry-run"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "file"
+          ],
+          "title": "dry-run",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "输出成片、音频或 .png 序列目录。默认工程规格，format 取文件后缀。profile 选分辨率预设，preset 选编码速度，videoKbps 大于 0 时优先于 crf。默认烧录，external、embed、omit 针对 T1。track 可指定单独音轨。inspect 返回黑帧、静音和停帧区间。",
+          "properties": {
+            "action": {
+              "const": "export"
+            },
+            "alpha": {
+              "type": "boolean"
+            },
+            "audioKbps": {
+              "maximum": 512,
+              "minimum": 8,
+              "type": "integer"
+            },
+            "author": {
+              "type": "string"
+            },
+            "cover": {
+              "type": "string"
+            },
+            "crf": {
+              "maximum": 51,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "encoder": {
+              "enum": [
+                "libx264",
+                "libx265",
+                "libsvtav1",
+                "libaom-av1",
+                "libvpx-vp9",
+                "h264_nvenc",
+                "h264_qsv",
+                "h264_amf",
+                "hevc_nvenc",
+                "hevc_qsv",
+                "hevc_amf",
+                "av1_nvenc",
+                "av1_qsv",
+                "av1_amf"
+              ],
+              "type": "string"
+            },
+            "end": {
+              "maximum": 315360000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "fallback": {
+              "type": "boolean"
+            },
+            "format": {
+              "enum": [
+                "mp4",
+                "mov",
+                "mkv",
+                "webm",
+                "gif",
+                "png",
+                "mp3",
+                "m4a",
+                "aac",
+                "flac",
+                "wav",
+                "ogg",
+                "opus"
+              ],
+              "type": "string"
+            },
+            "fps": {
+              "maximum": 120,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "height": {
+              "maximum": 8192,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "inspect": {
+              "type": "boolean"
+            },
+            "marked": {
+              "type": "boolean"
+            },
+            "output": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "preset": {
+              "enum": [
+                "ultrafast",
+                "superfast",
+                "veryfast",
+                "faster",
+                "fast",
+                "medium",
+                "slow",
+                "slower",
+                "veryslow"
+              ],
+              "type": "string"
+            },
+            "profile": {
+              "enum": [
+                "project",
+                "portrait",
+                "landscape",
+                "4k",
+                "gif"
+              ],
+              "type": "string"
+            },
+            "start": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "subtitles": {
+              "enum": [
+                "burn",
+                "external",
+                "embed",
+                "omit"
+              ],
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "track": {
+              "type": "string"
+            },
+            "videoKbps": {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "width": {
+              "maximum": 8192,
+              "minimum": 2,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "output"
+          ],
+          "title": "export",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "列出命令或查看单项用法。",
+          "properties": {
+            "action": {
+              "const": "help"
+            },
+            "command": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "help",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "列出当前会话的撤销、重做数量和还原点。",
+          "properties": {
+            "action": {
+              "const": "history"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "history",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "查询工程、轨道、素材与时间线片段。offset 和 limit 分页，id、track 筛选片段。",
+          "properties": {
+            "action": {
+              "const": "inspect"
+            },
+            "id": {
+              "type": "string"
+            },
+            "limit": {
+              "maximum": 100000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "offset": {
+              "maximum": 10000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "scope": {
+              "enum": [
+                "all",
+                "summary",
+                "tracks",
+                "media",
+                "clips"
+              ],
+              "type": "string"
+            },
+            "track": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "inspect",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "按行接收 JSON 请求，每行返回一个 JSON 对象，EOF 结束。",
+          "properties": {
+            "action": {
+              "const": "interactive"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "interactive",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "清除该片段全部关键帧。",
+          "properties": {
+            "action": {
+              "const": "keyframe.clear"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "keyframe.clear",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "删除片段内 time 毫秒处的关键帧。",
+          "properties": {
+            "action": {
+              "const": "keyframe.remove"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "time": {
+              "maximum": 2419200000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "id",
+            "time"
+          ],
+          "title": "keyframe.remove",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "在片段内 time 毫秒写入或更新关键帧。未指定属性按原曲线取值。easing 是进入该帧的曲线，cubic 可设 y1、y2。",
+          "properties": {
+            "action": {
+              "const": "keyframe.set"
+            },
+            "easing": {
+              "enum": [
+                "linear",
+                "in",
+                "out",
+                "inout",
+                "bounce",
+                "hold",
+                "cubic"
+              ],
+              "type": "string"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "opacity": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "rotation": {
+              "maximum": 3600,
+              "minimum": -3600,
+              "type": "number"
+            },
+            "scale": {
+              "maximum": 10,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "time": {
+              "maximum": 2419200000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "volume": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "number"
+            },
+            "x": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            },
+            "y": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            },
+            "y1": {
+              "maximum": 2,
+              "minimum": -1,
+              "type": "number"
+            },
+            "y2": {
+              "maximum": 2,
+              "minimum": -1,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action",
+            "id",
+            "time"
+          ],
+          "title": "keyframe.set",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按大小和逐块内容摘要查重，保留原文件。",
+          "properties": {
+            "action": {
+              "const": "media.duplicates"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "media.duplicates",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "导入本地文件，返回 mediaId。同路径复用原素材。",
+          "properties": {
+            "action": {
+              "const": "media.import"
+            },
+            "favorite": {
+              "type": "boolean"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "folder": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "file"
+          ],
+          "title": "media.import",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "通过 id 查询素材，或传 file 探测文件。",
+          "oneOf": [
+            {
+              "required": [
+                "id"
+              ]
+            },
+            {
+              "required": [
+                "file"
+              ]
+            }
+          ],
+          "properties": {
+            "action": {
+              "const": "media.info"
+            },
+            "file": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "media.info",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "生成低清预览代理，divisor 为 2、4 或 8。",
+          "properties": {
+            "action": {
+              "const": "media.proxy"
+            },
+            "divisor": {
+              "maximum": 8,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "media.proxy",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "重新关联同类型、同尺寸和时长的本地文件。",
+          "properties": {
+            "action": {
+              "const": "media.relink"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "file",
+            "id"
+          ],
+          "title": "media.relink",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "从库中移除未使用素材，保留源文件。",
+          "properties": {
+            "action": {
+              "const": "media.remove"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "media.remove",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "递归导入文件夹。sort=recorded 按拍摄时间排序，无时间时按修改时间。strict 默认 false。",
+          "properties": {
+            "action": {
+              "const": "media.scan"
+            },
+            "folder": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "recursive": {
+              "type": "boolean"
+            },
+            "sort": {
+              "enum": [
+                "name",
+                "recorded",
+                "modified",
+                "duration"
+              ],
+              "type": "string"
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "type": {
+              "enum": [
+                "all",
+                "video",
+                "audio",
+                "gif",
+                "image"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "folder"
+          ],
+          "title": "media.scan",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "设置素材分组、标签和收藏。",
+          "properties": {
+            "action": {
+              "const": "media.update"
+            },
+            "favorite": {
+              "type": "boolean"
+            },
+            "folder": {
+              "type": "string"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "tags": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "media.update",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "生成 MP4 预览。默认长边不超过 960，支持 start/end 或 marked=true 使用工程入出点。",
+          "properties": {
+            "action": {
+              "const": "preview"
+            },
+            "encoder": {
+              "enum": [
+                "libx264",
+                "h264_nvenc",
+                "h264_qsv",
+                "h264_amf",
+                "hevc_nvenc",
+                "hevc_qsv",
+                "hevc_amf",
+                "av1_nvenc",
+                "av1_qsv",
+                "av1_amf"
+              ],
+              "type": "string"
+            },
+            "end": {
+              "maximum": 315360000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "fallback": {
+              "type": "boolean"
+            },
+            "fps": {
+              "maximum": 120,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "height": {
+              "maximum": 8192,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "marked": {
+              "type": "boolean"
+            },
+            "output": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "start": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "subtitles": {
+              "enum": [
+                "burn",
+                "external",
+                "embed",
+                "omit"
+              ],
+              "type": "string"
+            },
+            "width": {
+              "maximum": 8192,
+              "minimum": 2,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "output"
+          ],
+          "title": "preview",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "查询 --job 指定的任务，省略时查询当前会话的默认任务。",
+          "properties": {
+            "action": {
+              "const": "progress"
+            },
+            "job": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "progress",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "写入新的备份 .lcproj，保持原工程路径。",
+          "properties": {
+            "action": {
+              "const": "project.backup"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "file"
+          ],
+          "title": "project.backup",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "检查缺失素材、字体、LUT、音流和同轨字幕重叠，返回 issues。",
+          "properties": {
+            "action": {
+              "const": "project.check"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "project.check",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "建立当前会话的空工程。默认 1920×1080、30 fps，尺寸为偶数。",
+          "properties": {
+            "action": {
+              "const": "project.create"
+            },
+            "background": {
+              "type": "string"
+            },
+            "blurBackground": {
+              "type": "boolean"
+            },
+            "fps": {
+              "maximum": 60,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "height": {
+              "maximum": 4096,
+              "minimum": 64,
+              "type": "integer"
+            },
+            "name": {
+              "maxLength": 256,
+              "type": "string"
+            },
+            "ripple": {
+              "type": "boolean"
+            },
+            "width": {
+              "maximum": 4096,
+              "minimum": 64,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "project.create",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "打开 .lcproj 并记录磁盘版本，保留离线素材引用。",
+          "properties": {
+            "action": {
+              "const": "project.open"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "file"
+          ],
+          "title": "project.open",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "从备份 .lcproj 恢复为未关联磁盘文件的工程，原备份保持不变。",
+          "properties": {
+            "action": {
+              "const": "project.restore"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "file"
+          ],
+          "title": "project.restore",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "保存到已关联的路径，或指定新 .lcproj 另存。",
+          "properties": {
+            "action": {
+              "const": "project.save"
+            },
+            "file": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "project.save",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "另存为新的 .lcproj，后续保存使用新路径。",
+          "properties": {
+            "action": {
+              "const": "project.saveAs"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "file"
+          ],
+          "title": "project.saveAs",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "修改当前工程参数。背景颜色使用 #RRGGBB。",
+          "properties": {
+            "action": {
+              "const": "project.update"
+            },
+            "background": {
+              "type": "string"
+            },
+            "blurBackground": {
+              "type": "boolean"
+            },
+            "fps": {
+              "maximum": 60,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "height": {
+              "maximum": 4096,
+              "minimum": 64,
+              "type": "integer"
+            },
+            "name": {
+              "maxLength": 256,
+              "type": "string"
+            },
+            "ripple": {
+              "type": "boolean"
+            },
+            "width": {
+              "maximum": 4096,
+              "minimum": 64,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "project.update",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "检查 file 成片，或渲染检查工程区间。默认黑帧 500 ms、静音 1000 ms 且低于 -50 dB、停帧 2000 ms。结果以成片或选区起点计时，需人工确认。",
+          "properties": {
+            "action": {
+              "const": "quality.check"
+            },
+            "blackMs": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 315360000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "file": {
+              "type": "string"
+            },
+            "freezeMs": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "marked": {
+              "type": "boolean"
+            },
+            "silenceDb": {
+              "maximum": 0,
+              "minimum": -120,
+              "type": "number"
+            },
+            "silenceMs": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "start": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "quality.check",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "重做撤销的编辑。",
+          "properties": {
+            "action": {
+              "const": "redo"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "redo",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "恢复到本会话的具名还原点。",
+          "properties": {
+            "action": {
+              "const": "rollback"
+            },
+            "name": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "name"
+          ],
+          "title": "rollback",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "执行 JSON 任务，file=- 从标准输入读取。",
+          "properties": {
+            "action": {
+              "const": "run"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "file"
+          ],
+          "title": "run",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "返回 JSON Schema，command 可选，使用点号命令。",
+          "properties": {
+            "action": {
+              "const": "schema"
+            },
+            "command": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "schema",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "添加图形，默认 T2，时长默认 3000 毫秒。textColor 指定颜色。",
+          "properties": {
+            "action": {
+              "const": "shape.add"
+            },
+            "duration": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 315964800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "id": {
+              "type": "string"
+            },
+            "opacity": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "rotation": {
+              "maximum": 3600,
+              "minimum": -3600,
+              "type": "number"
+            },
+            "scale": {
+              "maximum": 10,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "start": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "stroke": {
+              "maximum": 40,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "textColor": {
+              "type": "string"
+            },
+            "track": {
+              "type": "string"
+            },
+            "type": {
+              "enum": [
+                "arrow",
+                "circle",
+                "rect",
+                "line",
+                "highlight"
+              ],
+              "type": "string"
+            },
+            "x": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            },
+            "y": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action",
+            "type"
+          ],
+          "title": "shape.add",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按时间线毫秒 time 截取当前合成画面。默认 0，输出 PNG 或 JPG，可用 alpha 保留 PNG 透明度。",
+          "properties": {
+            "action": {
+              "const": "snapshot"
+            },
+            "alpha": {
+              "type": "boolean"
+            },
+            "height": {
+              "maximum": 8192,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "output": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "time": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "width": {
+              "maximum": 8192,
+              "minimum": 2,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "output"
+          ],
+          "title": "snapshot",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "在文字轨添加字幕。默认 T1，start 默认 0，指定 end 或 duration，默认 3000 毫秒。",
+          "properties": {
+            "action": {
+              "const": "subtitle.add"
+            },
+            "animation": {
+              "enum": [
+                "none",
+                "fade",
+                "slide",
+                "zoom",
+                "typewriter",
+                "bounce",
+                "scroll"
+              ],
+              "type": "string"
+            },
+            "duration": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 315964800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "font": {
+              "type": "string"
+            },
+            "fontSize": {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "highlight": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "opacity": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "outline": {
+              "maximum": 40,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "outlineColor": {
+              "type": "string"
+            },
+            "rotation": {
+              "maximum": 3600,
+              "minimum": -3600,
+              "type": "number"
+            },
+            "scale": {
+              "maximum": 10,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "shadow": {
+              "type": "boolean"
+            },
+            "start": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "text": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "textBackground": {
+              "type": "string"
+            },
+            "textColor": {
+              "type": "string"
+            },
+            "track": {
+              "type": "string"
+            },
+            "x": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            },
+            "y": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action",
+            "text"
+          ],
+          "title": "subtitle.add",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "将译文按时间重叠匹配并追加到原文下方，默认 T1。offset 为时间偏移毫秒。",
+          "properties": {
+            "action": {
+              "const": "subtitle.bilingual"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "offset": {
+              "maximum": 315360000000,
+              "minimum": -315360000000,
+              "type": "integer"
+            },
+            "track": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "file"
+          ],
+          "title": "subtitle.bilingual",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按扩展名写入 SRT、ASS、VTT、LRC 或 TXT。track 默认为 T1，all 导出全部可见文字。",
+          "properties": {
+            "action": {
+              "const": "subtitle.export"
+            },
+            "output": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "track": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "output"
+          ],
+          "title": "subtitle.export",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "导入 UTF-8 的 SRT、ASS、SSA、VTT、LRC 或 TXT，默认 T1。可将译文导入另一文字轨，offset 为时间偏移毫秒。",
+          "properties": {
+            "action": {
+              "const": "subtitle.import"
+            },
+            "animation": {
+              "enum": [
+                "none",
+                "fade",
+                "slide",
+                "zoom",
+                "typewriter",
+                "bounce",
+                "scroll"
+              ],
+              "type": "string"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "font": {
+              "type": "string"
+            },
+            "fontSize": {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "highlight": {
+              "type": "boolean"
+            },
+            "offset": {
+              "maximum": 315360000000,
+              "minimum": -315360000000,
+              "type": "integer"
+            },
+            "opacity": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "outline": {
+              "maximum": 40,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "outlineColor": {
+              "type": "string"
+            },
+            "rotation": {
+              "maximum": 3600,
+              "minimum": -3600,
+              "type": "number"
+            },
+            "scale": {
+              "maximum": 10,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "shadow": {
+              "type": "boolean"
+            },
+            "textBackground": {
+              "type": "string"
+            },
+            "textColor": {
+              "type": "string"
+            },
+            "track": {
+              "type": "string"
+            },
+            "x": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            },
+            "y": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action",
+            "file"
+          ],
+          "title": "subtitle.import",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "合并同轨下一条字幕，沿用首条样式，默认换行连接。",
+          "properties": {
+            "action": {
+              "const": "subtitle.merge"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "separator": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "subtitle.merge",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "通过本地 Whisper 识别到 T1。默认混音，或选择 file、track、clip 之一。默认 language=auto、保护手工字幕。timed=true 请求词元高亮。外部文件的选区起点也作为工程字幕起点。",
+          "properties": {
+            "action": {
+              "const": "subtitle.recognize"
+            },
+            "clip": {
+              "type": "string"
+            },
+            "end": {
+              "maximum": 315360000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "file": {
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "marked": {
+              "type": "boolean"
+            },
+            "protectManual": {
+              "type": "boolean"
+            },
+            "start": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "timed": {
+              "type": "boolean"
+            },
+            "track": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "subtitle.recognize",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "在文字轨按大小写精确替换，默认 T1。replace 省略时删除匹配字串，不能清空整条字幕。",
+          "properties": {
+            "action": {
+              "const": "subtitle.replace"
+            },
+            "find": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "replace": {
+              "type": "string"
+            },
+            "track": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "find"
+          ],
+          "title": "subtitle.replace",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按 UTF-16 索引 index 断句，或按 limit 字及标点断句，默认 22。",
+          "properties": {
+            "action": {
+              "const": "subtitle.split"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "index": {
+              "maximum": 16383,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "limit": {
+              "maximum": 16384,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "subtitle.split",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按 id、ids 数组或整条 track 批量修改样式与位置。",
+          "properties": {
+            "action": {
+              "const": "subtitle.style"
+            },
+            "animation": {
+              "enum": [
+                "none",
+                "fade",
+                "slide",
+                "zoom",
+                "typewriter",
+                "bounce",
+                "scroll"
+              ],
+              "type": "string"
+            },
+            "font": {
+              "type": "string"
+            },
+            "fontSize": {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "highlight": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "ids": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "opacity": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "outline": {
+              "maximum": 40,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "outlineColor": {
+              "type": "string"
+            },
+            "rotation": {
+              "maximum": 3600,
+              "minimum": -3600,
+              "type": "number"
+            },
+            "scale": {
+              "maximum": 10,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "shadow": {
+              "type": "boolean"
+            },
+            "textBackground": {
+              "type": "string"
+            },
+            "textColor": {
+              "type": "string"
+            },
+            "track": {
+              "type": "string"
+            },
+            "x": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            },
+            "y": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "subtitle.style",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "校对单条字幕或标题的时间、文字或样式。只改 start 时保留时长。",
+          "properties": {
+            "action": {
+              "const": "subtitle.update"
+            },
+            "animation": {
+              "enum": [
+                "none",
+                "fade",
+                "slide",
+                "zoom",
+                "typewriter",
+                "bounce",
+                "scroll"
+              ],
+              "type": "string"
+            },
+            "duration": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 315964800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "font": {
+              "type": "string"
+            },
+            "fontSize": {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "highlight": {
+              "type": "boolean"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "opacity": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "outline": {
+              "maximum": 40,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "outlineColor": {
+              "type": "string"
+            },
+            "rotation": {
+              "maximum": 3600,
+              "minimum": -3600,
+              "type": "number"
+            },
+            "scale": {
+              "maximum": 10,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "shadow": {
+              "type": "boolean"
+            },
+            "start": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "text": {
+              "type": "string"
+            },
+            "textBackground": {
+              "type": "string"
+            },
+            "textColor": {
+              "type": "string"
+            },
+            "x": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            },
+            "y": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "subtitle.update",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "合拢指定非主轨的全部空隙，保留重叠",
+          "properties": {
+            "action": {
+              "const": "timeline.close-gaps"
+            },
+            "track": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "track"
+          ],
+          "title": "timeline.close-gaps",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "波纹删除 [start,end) 并合拢主轨和跟随轨。默认使用工程入出点",
+          "properties": {
+            "action": {
+              "const": "timeline.erase"
+            },
+            "end": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "start": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "timeline.erase",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "在时间线毫秒位置 time 添加标记，remove 删除，clear 清空全部",
+          "properties": {
+            "action": {
+              "const": "timeline.marker"
+            },
+            "mode": {
+              "enum": [
+                "add",
+                "remove",
+                "clear"
+              ],
+              "type": "string"
+            },
+            "time": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "timeline.marker",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "设置入出点和循环，in/out 都为 0 时清除区间，loop 默认 false",
+          "properties": {
+            "action": {
+              "const": "timeline.range"
+            },
+            "in": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "loop": {
+              "type": "boolean"
+            },
+            "out": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "in",
+            "out"
+          ],
+          "title": "timeline.range",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "开启或关闭主轨跨轨波纹，锁定轨和取消跟随的轨道不参与",
+          "properties": {
+            "action": {
+              "const": "timeline.ripple"
+            },
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "action",
+            "enabled"
+          ],
+          "title": "timeline.ripple",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "在时间线毫秒 time 分割所有未锁定轨道并返回左右片段 ID",
+          "properties": {
+            "action": {
+              "const": "timeline.split"
+            },
+            "time": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "time"
+          ],
+          "title": "timeline.split",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "在文字轨添加标题。默认 T2，start 默认 0，指定 end 或 duration，默认 3000 毫秒。",
+          "properties": {
+            "action": {
+              "const": "title.add"
+            },
+            "animation": {
+              "enum": [
+                "none",
+                "fade",
+                "slide",
+                "zoom",
+                "typewriter",
+                "bounce",
+                "scroll"
+              ],
+              "type": "string"
+            },
+            "duration": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 315964800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "font": {
+              "type": "string"
+            },
+            "fontSize": {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "highlight": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "opacity": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "outline": {
+              "maximum": 40,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "outlineColor": {
+              "type": "string"
+            },
+            "rotation": {
+              "maximum": 3600,
+              "minimum": -3600,
+              "type": "number"
+            },
+            "scale": {
+              "maximum": 10,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "shadow": {
+              "type": "boolean"
+            },
+            "start": {
+              "maximum": 315360000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "text": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "textBackground": {
+              "type": "string"
+            },
+            "textColor": {
+              "type": "string"
+            },
+            "track": {
+              "type": "string"
+            },
+            "x": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            },
+            "y": {
+              "maximum": 5,
+              "minimum": -5,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action",
+            "text"
+          ],
+          "title": "title.add",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "新建轨道，返回 V4 / T3 / A5 等编号。最多 64 轨，名称可省略",
+          "properties": {
+            "action": {
+              "const": "track.add"
+            },
+            "kind": {
+              "enum": [
+                "video",
+                "text",
+                "audio"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "kind"
+          ],
+          "title": "track.add",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "删除空的自建轨道，同类后续轨道的编号会前移",
+          "properties": {
+            "action": {
+              "const": "track.remove"
+            },
+            "track": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "track"
+          ],
+          "title": "track.remove",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "交换两条轨道的层级，保留轨道编号",
+          "properties": {
+            "action": {
+              "const": "track.reorder"
+            },
+            "track": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "with": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "track",
+            "with"
+          ],
+          "title": "track.reorder",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "修改轨道和混音。gain=1 为原音量，pan 从左 -1 到右 1。锁定轨道先设 locked=false",
+          "properties": {
+            "action": {
+              "const": "track.update"
+            },
+            "gain": {
+              "maximum": 4,
+              "minimum": 0,
+              "type": "number"
+            },
+            "height": {
+              "maximum": 600,
+              "minimum": 16,
+              "type": "integer"
+            },
+            "hidden": {
+              "type": "boolean"
+            },
+            "locked": {
+              "type": "boolean"
+            },
+            "muted": {
+              "type": "boolean"
+            },
+            "name": {
+              "type": "string"
+            },
+            "pan": {
+              "maximum": 1,
+              "minimum": -1,
+              "type": "number"
+            },
+            "ripple": {
+              "type": "boolean"
+            },
+            "solo": {
+              "type": "boolean"
+            },
+            "track": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "track"
+          ],
+          "title": "track.update",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "撤销上一次编辑或整组批量操作。",
+          "properties": {
+            "action": {
+              "const": "undo"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "undo",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "预演 JSON 任务，检查参数、素材、轨道与输出路径。",
+          "properties": {
+            "action": {
+              "const": "validate"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "file"
+          ],
+          "title": "validate",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "查询程序版本。",
+          "properties": {
+            "action": {
+              "const": "version"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "version",
+          "type": "object",
+          "x-mutates": false
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/action"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/action",
+            "not": {
+              "properties": {
+                "action": {
+                  "enum": [
+                    "cancel",
+                    "dry-run",
+                    "interactive",
+                    "progress",
+                    "run",
+                    "validate"
+                  ]
+                }
+              }
+            }
+          },
+          "maxItems": 10000,
+          "minItems": 1,
+          "type": "array"
+        },
+        "project": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "background": {
+                  "type": "string"
+                },
+                "blurBackground": {
+                  "type": "boolean"
+                },
+                "fps": {
+                  "maximum": 60,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "height": {
+                  "maximum": 4096,
+                  "minimum": 64,
+                  "type": "integer"
+                },
+                "name": {
+                  "maxLength": 256,
+                  "type": "string"
+                },
+                "ripple": {
+                  "type": "boolean"
+                },
+                "width": {
+                  "maximum": 4096,
+                  "minimum": 64,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "required": [
+        "actions"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "LumaCut CLI"
+}

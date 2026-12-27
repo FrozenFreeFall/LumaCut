@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(LumaCut VERSION 1.0.0 LANGUAGES CXX)
+project(LumaCut VERSION 2.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -11,30 +11,49 @@ else()
     add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Multimedia MultimediaWidgets Concurrent)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Multimedia MultimediaWidgets Concurrent Network OpenGLWidgets)
 add_library(luma_core STATIC
-    src/Types.h src/Types.cpp
+    src/Types.h src/Types.cpp src/CaptionLayout.h
     src/MediaReader.h src/MediaReader.cpp
-    src/Exporter.h src/Exporter.cpp)
+    src/Exporter.h src/Exporter.cpp src/RenderGraph.h src/RenderGraph.cpp)
 target_include_directories(luma_core PUBLIC src)
 target_link_libraries(luma_core PUBLIC Qt6::Gui)
 
+file(GLOB ui_extra CONFIGURE_DEPENDS src/*.cpp src/*.h)
+list(FILTER ui_extra EXCLUDE REGEX "/(main|Types|MediaReader|Exporter|RenderGraph|CaptionLayout)\\.(cpp|h)$")
 add_library(luma_ui STATIC
-    src/Editor.h src/Editor.cpp src/Workspace.cpp
-    src/Style.h src/Style.cpp
-    src/Timeline.h src/Timeline.cpp
-    src/Preview.h src/Preview.cpp)
-target_link_libraries(luma_ui PUBLIC luma_core Qt6::Widgets Qt6::Multimedia
-    Qt6::MultimediaWidgets Qt6::Concurrent)
+    ${ui_extra})
+target_link_libraries(luma_ui PUBLIC luma_core Qt6::Widgets Qt6::Network Qt6::Multimedia
+    Qt6::MultimediaWidgets Qt6::Concurrent PRIVATE Qt6::OpenGLWidgets)
+if(WIN32)
+    target_link_libraries(luma_ui PRIVATE ole32 uuid user32)
+endif()
 
 qt_add_executable(LumaCut WIN32 src/main.cpp)
 target_link_libraries(LumaCut PRIVATE luma_ui)
+file(GLOB cli_sources CONFIGURE_DEPENDS cli/*.cpp cli/*.h)
+add_executable(LumaCut-CLI ${cli_sources})
+target_link_libraries(LumaCut-CLI PRIVATE luma_ui)
+target_compile_definitions(LumaCut-CLI PRIVATE LUMA_VERSION="${PROJECT_VERSION}")
+if(WIN32)
+    target_link_libraries(LumaCut-CLI PRIVATE shell32)
+    enable_language(RC)
+    target_sources(LumaCut PRIVATE packaging/LumaCut.rc)
+    target_include_directories(LumaCut PRIVATE packaging)
+endif()
 
 include(CTest)
 if(BUILD_TESTING)
-    foreach(name model export preview editor)
+    file(GLOB suite CONFIGURE_DEPENDS tests/*_test.cpp)
+    foreach(file IN LISTS suite)
+        get_filename_component(name "${file}" NAME_WE)
+        string(REGEX REPLACE "_test$" "" name "${name}")
         add_executable(test_${name} tests/${name}_test.cpp)
-        if(name STREQUAL "model" OR name STREQUAL "export")
+        if(name MATCHES "^cli")
+            target_link_libraries(test_${name} PRIVATE luma_core)
+            target_compile_definitions(test_${name} PRIVATE LUMA_TEST_ROOT="${CMAKE_CURRENT_SOURCE_DIR}/tests")
+            add_dependencies(test_${name} LumaCut-CLI)
+        elseif(name STREQUAL "model" OR name STREQUAL "export" OR name STREQUAL "media")
             target_link_libraries(test_${name} PRIVATE luma_core)
         else()
             target_link_libraries(test_${name} PRIVATE luma_ui)
