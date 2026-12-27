@@ -1,0 +1,18 @@
+{
+  "project": {"name":"晨光手记","width":640,"height":360,"fps":25,"background":"#102634"},
+  "actions": [
+    {"action":"shape.add","id":"sun","type":"circle","textColor":"#FFB35D","stroke":24,"x":-0.215,"end":3000},
+    {"action":"keyframe.set","id":"sun","time":0,"y":0.095,"scale":0.04},
+    {"action":"keyframe.set","id":"sun","time":960,"y":-0.038,"scale":0.72,"easing":"out"},
+    {"action":"keyframe.set","id":"sun","time":3000,"y":-0.064,"scale":0.72,"easing":"inout"},
+    {"action":"shape.add","id":"horizon","type":"line","textColor":"#79E3CB","stroke":15,"x":-0.215,"y":0.095,"end":3000},
+    {"action":"keyframe.set","id":"horizon","time":0,"scale":0.1},
+    {"action":"keyframe.set","id":"horizon","time":600,"scale":1.0,"easing":"out"},
+    {"action":"shape.add","id":"reflection","type":"line","textColor":"#79E3CB","stroke":17,"x":-0.215,"y":0.135,"scale":0.52,"start":400,"end":3000},
+    {"action":"title.add","id":"heading","text":"晨光手记","x":0.115,"y":-0.046,"start":240,"end":3000,"fontSize":164,"textColor":"#FFFAEF","outline":0,"shadow":false,"animation":"fade"},
+    {"action":"title.add","id":"edition","text":"F I R S T   L I G H T     /     0 1","x":0.115,"y":0.108,"start":640,"end":3000,"fontSize":44,"textColor":"#79E3CB","outline":0,"shadow":false,"animation":"fade"},
+    {"action":"project.save","file":"title-card.lcproj"},
+    {"action":"snapshot","time":1600,"output":"title-card.png"},
+    {"action":"export","output":"title-card.mp4","preset":"veryfast","title":"晨光手记"}
+  ]
+}
