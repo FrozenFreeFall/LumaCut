@@ -1,5 +1,7 @@
 #pragma once
 #include <QColor>
+#include <memory>
+#include <QMap>
 #include <QVariantMap>
 #include <QUuid>
 #include <QImage>
@@ -18,6 +20,7 @@ struct Media {
     QString folder{},tags{};
     bool favorite=false;
     QString id{}; // Optional stable media handle shared by GUI and CLI projects.
+    bool estimated=false; // Imported offline media with provisional metadata.
 };
 struct Track {
     QString name;
@@ -73,6 +76,9 @@ struct Clip {
 };
 
 struct Project {
+    // Inactive timelines are immutable, flat snapshots shared across undo entries.
+    QString activeSequence="主序列";
+    QMap<QString,std::shared_ptr<const Project>> sequences;
     QVector<Clip> clips;
     QVector<Media> library;
     int width = 1920, height = 1080, fps = 30;

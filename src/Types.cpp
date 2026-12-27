@@ -306,7 +306,7 @@ QByteArray Project::serialize(const QString &fileName,QString &error) const {
         ids.insert(m.path,int(sources.size()));
         sources.append(QJsonObject{{"file",root.relativeFilePath(m.path)},{"duration",m.durationMs},
             {"w",m.width},{"h",m.height},{"audio",m.hasAudio},{"kind",int(m.kind)},{"audioStreams",m.audioStreams},
-            {"folder",m.folder},{"tags",m.tags},{"favorite",m.favorite},{"id",m.id}});
+            {"folder",m.folder},{"tags",m.tags},{"favorite",m.favorite},{"id",m.id},{"estimated",m.estimated}});
     }
     for (auto c : clips) {
         if ((!c.isText() && !ids.contains(c.media.path)) || !validStyle(c,*this)) {
@@ -327,10 +327,31 @@ QByteArray Project::serialize(const QString &fileName,QString &error) const {
         {"hidden",t.hidden},{"muted",t.muted},{"height",t.height},{"order",t.order},{"kind",t.kind},
         {"ripple",t.ripple},{"fx",QJsonObject::fromVariantMap(t.fx)}});
     for (auto t : markers) marks.append(t);
-    const QByteArray bytes=QJsonDocument(QJsonObject{{"format","LumaCut"},{"version",3},{"ripple",ripple},
+    const bool multi=!sequences.isEmpty() || activeSequence!="主序列";
+    QJsonObject doc{{"format","LumaCut"},{"version",multi?4:3},{"ripple",ripple},
         {"width",width},{"height",height},{"fps",fps},{"library",sources},{"clips",edits},
         {"tracks",lanes},{"markers",marks},{"rangeIn",rangeIn},{"rangeOut",rangeOut},{"loop",loop},
-        {"background",background},{"blurBackground",blurBackground}}).toJson(QJsonDocument::Compact);
+        {"background",background},{"blurBackground",blurBackground}};
+    if(multi) {
+        if(activeSequence.trimmed().isEmpty() || activeSequence.size()>80 || sequences.contains(activeSequence) || sequences.size()>63) {
+            error="序列名或序列数量超出范围。";return {};
+        }
+        doc["activeSequence"]=activeSequence;
+        QJsonObject other;
+        qint64 used=0;
+        for(auto i=sequences.cbegin();i!=sequences.cend();++i) {
+            if(!i.value() || !i.value()->sequences.isEmpty() || i.key().trimmed().isEmpty() || i.key().size()>80) {
+                error="序列快照无效。";return {};
+            }
+            const auto body=i.value()->serialize(fileName,error);
+            if(body.isEmpty()) return {};
+            used+=body.size();
+            if(used>64*1024*1024) {error="序列总大小超过 64 MB。";return {};}
+            other[i.key()]=QJsonDocument::fromJson(body).object();
+        }
+        doc["sequences"]=other;
+    }
+    const QByteArray bytes=QJsonDocument(doc).toJson(QJsonDocument::Compact);
     if (bytes.size()>64*1024*1024) {error="工程超过 64 MB，请拆分工程。";return {};}
     return bytes;
 }
@@ -373,9 +394,23 @@ bool Project::deserialize(const QString &fileName,const QByteArray &bytes,QStrin
     error = QStringLiteral("工程损坏、格式不兼容或包含无效参数。");
     if (bytes.size()>64*1024*1024) return false;
     const QJsonObject obj = QJsonDocument::fromJson(bytes).object();
-    if (obj["format"].toString() != "LumaCut" || (obj["version"].toInt()<1 || obj["version"].toInt()>3) ||
+    if (obj["format"].toString() != "LumaCut" || (obj["version"].toInt()<1 || obj["version"].toInt()>4) ||
         !obj["library"].isArray() || !obj["clips"].isArray()) return false;
     Project next;
+    if(obj["version"].toInt()==4) {
+        next.activeSequence=obj["activeSequence"].toString();
+        const auto other=obj["sequences"].toObject();
+        if(!obj["sequences"].isObject() || next.activeSequence.trimmed().isEmpty() || next.activeSequence.size()>80 ||
+           other.contains(next.activeSequence) || other.size()>63) return false;
+        for(auto it=other.begin();it!=other.end();++it) {
+            const auto sub=it.value().toObject();
+            if(sub["version"].toInt()!=3 || sub.contains("sequences") || it.key().trimmed().isEmpty() || it.key().size()>80) return false;
+            auto child=std::make_shared<Project>();
+            QString detail;
+            if(!child->deserialize(fileName,QJsonDocument(sub).toJson(QJsonDocument::Compact),detail)) return false;
+            next.sequences.insert(it.key(),child);
+        }
+    }
     next.width = obj["width"].toInt();
     next.height = obj["height"].toInt();
     next.fps = obj["fps"].toInt();
@@ -415,7 +450,7 @@ bool Project::deserialize(const QString &fileName,const QByteArray &bytes,QStrin
                 s["h"].toInt(),s["audio"].toBool(),MediaKind(s["kind"].toInt())};
         m.audioStreams=s["audioStreams"].toInt(m.hasAudio?1:0);
         m.folder=s["folder"].toString(); m.tags=s["tags"].toString(); m.favorite=s["favorite"].toBool();
-        m.id=s["id"].toString();
+        m.id=s["id"].toString();m.estimated=s["estimated"].toBool();
         if (path.isEmpty() || path.contains(QChar::Null) || m.kind==MediaKind::Text ||
             int(m.kind)<0 || int(m.kind)>int(MediaKind::Gif) || m.durationMs<=0 ||
             m.durationMs>604800000 || paths.contains(m.path.toCaseFolded()) || m.audioStreams<0 || m.audioStreams>1024 ||

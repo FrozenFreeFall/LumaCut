@@ -13,6 +13,7 @@
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QInputDialog>
 #include <QJsonDocument>
@@ -29,6 +30,7 @@
 #include <QSpinBox>
 #include <QStandardPaths>
 #include <QTextBrowser>
+#include <QUrl>
 #include <QVersionNumber>
 #include <QVBoxLayout>
 #include <cmath>
@@ -234,22 +236,17 @@ void Editor::addIntroOutro() {
 }
 
 void Editor::showGuide() {
-    auto *d=new QDialog(this);d->setAttribute(Qt::WA_DeleteOnClose);
-    d->setWindowTitle("从素材到成片");d->resize(730,620);
-    auto *col=new QVBoxLayout(d);
-    auto *text=new QTextBrowser;
-    text->setOpenExternalLinks(true);
-    QFile doc(QCoreApplication::applicationDirPath()+"/README.md");
-    QString guide="# 开始剪辑\n\n1. Ctrl+I 导入本地文件，双击素材送到主轨，或右键预剪辑。\n"
-        "2. 空格播放，方向键逐帧，Ctrl+B 分割。多轨项目可在「剪辑」中打开联动。\n"
-        "3. 在「音画」里调整画面和声音。「文字」可识别、校对和导出字幕。\n"
-        "4. Ctrl+S 保存工程，Ctrl+E 导出成片。移动工程前请打包素材。\n\n";
-    if (doc.open(QIODevice::ReadOnly)) guide+=QString::fromUtf8(doc.readAll());
-    text->setSearchPaths({QCoreApplication::applicationDirPath()});
-    text->setMarkdown(guide);
-    col->addWidget(text);
-    auto *done=new QPushButton("开始剪辑");done->setObjectName("accent");col->addWidget(done);
-    connect(done,&QPushButton::clicked,d,&QDialog::accept);d->show();
+    const auto path=QCoreApplication::applicationDirPath()+"/docs/guide.html";
+    const QFileInfo guide(path);
+    if (!guide.isFile() || !guide.isReadable()) {
+        QMessageBox::warning(this,"无法读取使用手册",
+            "请检查程序目录中的 docs 文件夹是否完整、可读。\n"+QDir::toNativeSeparators(path));
+        return;
+    }
+    if (!QDesktopServices::openUrl(QUrl::fromLocalFile(path))) {
+        QMessageBox::warning(this,"无法打开使用手册",
+            "请检查系统默认浏览器设置，或用浏览器手动打开以下文件。\n"+QDir::toNativeSeparators(path));
+    }
 }
 void Editor::checkUpdates() {
     auto *client=new QNetworkAccessManager(this);

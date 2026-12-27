@@ -15,7 +15,7 @@ namespace {
 const QStringList kinds{"video","image","audio","text","gif"};
 QJsonObject metadata(const Media &m) {
     return {{"id",m.id},{"file",m.path},{"type",kinds.at(int(m.kind))},{"width",m.width},{"height",m.height},
-        {"durationMs",m.durationMs},{"audioStreams",m.audioStreams},{"hasAudio",m.hasAudio},
+        {"durationMs",m.durationMs},{"audioStreams",m.audioStreams},{"hasAudio",m.hasAudio},{"estimated",m.estimated},
         {"favorite",m.favorite},{"folder",m.folder},{"tags",m.tags},{"online",QFileInfo(m.path).isFile()}};
 }
 MediaResult probe(Context &ctx,const QString &file) {
@@ -124,11 +124,9 @@ QJsonObject duplicates(Context &ctx,const QJsonObject &) {
     }
     return {{"groups",groups},{"offline",offline}};
 }
-QJsonObject check(Context &ctx,const QJsonObject &) {
-    const Project &p=ctx.p;
-    QJsonArray issues;
+void checkSequence(const Project &p,const QString &name,QJsonArray &issues,QSet<QString> &allUsed) {
     auto issue=[&](QString type,QString id,QString detail) {
-        issues.append(QJsonObject{{"code",type},{"id",id},{"detail",detail}});
+        issues.append(QJsonObject{{"code",type},{"id",id},{"detail",detail},{"sequence",name}});
     };
     QSet<QString> used;
     for (const auto &c:p.clips) {
@@ -139,8 +137,11 @@ QJsonObject check(Context &ctx,const QJsonObject &) {
         if (c.media.hasAudio && c.fx.value("audioStream").toInt()>=qMax(1,c.media.audioStreams))
             issue("AUDIO_STREAM",c.id,c.media.path);
     }
-    for (const auto &m:p.library) if (!QFileInfo(m.path).isFile())
-        issue(used.contains(m.path)?"OFFLINE_MEDIA":"UNUSED_OFFLINE",m.id,m.path);
+    allUsed.unite(used);
+    for (const auto &m:p.library) {
+        if (!QFileInfo(m.path).isFile()) issue(used.contains(m.path)?"OFFLINE_MEDIA":"UNUSED_OFFLINE",m.id,m.path);
+        else if (m.estimated) issue("UNVERIFIED_MEDIA",m.id,m.path);
+    }
     for (int i=0;i<p.tracks.size();++i) if (p.trackKind(i)==1) {
         qint64 end=0;
         QString prev;
@@ -154,7 +155,66 @@ QJsonObject check(Context &ctx,const QJsonObject &) {
         }
     }
     if (p.rangeOut && (p.rangeIn>=p.rangeOut || p.rangeOut>p.duration())) issue("INVALID_RANGE","","请检查入点和出点");
-    return {{"ok",issues.isEmpty()},{"issues",issues},{"usedMedia",used.size()}};
+}
+QJsonObject check(Context &ctx,const QJsonObject &) {
+    const auto &p=ctx.p;
+    QJsonArray issues;
+    QSet<QString> used;
+    checkSequence(p,p.activeSequence,issues,used);
+    for (auto i=p.sequences.cbegin();i!=p.sequences.cend();++i)
+        if (i.value()) checkSequence(*i.value(),i.key(),issues,used);
+    return {{"ok",issues.isEmpty()},{"issues",issues},{"usedMedia",used.size()},{"sequences",p.sequences.size()+1}};
+}
+
+QJsonObject relink(Context &ctx,const QJsonObject &a) {
+    const auto source=a["sequence"].toString(ctx.p.activeSequence);
+    const auto id=a["id"].toString();
+    QString original;
+    if (source==ctx.p.activeSequence) original=ctx.p.library.at(mediaIndex(ctx,id)).path;
+    else {
+        const auto sequence=ctx.p.sequences.value(source);
+        if (!sequence) fail("NO_SEQUENCE","没有该序列 "+source);
+        for (const auto &media:sequence->library)
+            if (media.id==id) {original=media.path;break;}
+        if (original.isEmpty()) fail("UNKNOWN_MEDIA","在指定序列中找不到素材 "+id);
+    }
+    const auto actual=probe(ctx,a["file"].toString()).media;
+    QJsonArray changed;
+    QJsonObject result;
+    auto update=[&](Project &p,const QString &name) {
+        const int index=p.mediaIndex(original);
+        if (index<0) return false;
+        const int duplicate=p.mediaIndex(actual.path);
+        auto &old=p.library[index];
+        if ((duplicate>=0 && duplicate!=index) || actual.kind!=old.kind ||
+            (!old.estimated && (old.width!=actual.width || old.height!=actual.height ||
+                old.hasAudio!=actual.hasAudio || (actual.kind!=MediaKind::Image && old.durationMs!=actual.durationMs))))
+            fail("MEDIA_MISMATCH","素材参数不符或已在库中，序列 "+name);
+        auto replacement=actual;
+        replacement.id=old.id;replacement.folder=old.folder;replacement.tags=old.tags;replacement.favorite=old.favorite;
+        for (auto &clip:p.clips) {
+            if (clip.isText() || clip.media.path!=old.path) continue;
+            if ((clip.isAudio() && !actual.hasAudio) ||
+                (actual.hasAudio && clip.fx.value("audioStream").toInt()>=qMax(1,actual.audioStreams)) ||
+                (!clip.isImage() && (clip.freeze?clip.inMs+1:clip.outMs)>actual.durationMs))
+                fail("MEDIA_MISMATCH","新素材不满足已用区间或音轨要求，序列 "+name+"，片段 "+clip.id);
+            clip.media=replacement;
+        }
+        old=replacement;
+        changed.append(name);
+        if (name==source) result=metadata(old);
+        return true;
+    };
+    Project next=ctx.p;
+    update(next,next.activeSequence);
+    for (auto it=next.sequences.begin();it!=next.sequences.end();++it) {
+        if (!it.value()) continue;
+        Project copy=*it.value();
+        if (update(copy,it.key())) it.value()=std::make_shared<const Project>(std::move(copy));
+    }
+    ctx.p=std::move(next);
+    result["sequences"]=changed;
+    return result;
 }
 }
 QJsonObject inspect(const Context &ctx,const QJsonObject &a) {
@@ -162,7 +222,7 @@ QJsonObject inspect(const Context &ctx,const QJsonObject &a) {
     const auto part=a["scope"].toString("all");
     const int offset=a["offset"].toInt(),limit=a["limit"].toInt(10000);
     QJsonObject result{{"name",ctx.name},{"file",ctx.file},{"width",p.width},{"height",p.height},{"fps",p.fps},
-        {"durationMs",p.duration()},{"mainDurationMs",p.mainDuration()},{"clipCount",p.clips.size()},
+        {"durationMs",p.duration()},{"mainDurationMs",p.mainDuration()},{"sequence",p.activeSequence},{"sequenceCount",p.sequences.size()+1},{"clipCount",p.clips.size()},
         {"mediaCount",p.library.size()},{"trackCount",p.tracks.size()},{"ripple",p.ripple},
         {"background",p.background},{"blurBackground",p.blurBackground},
         {"rangeIn",p.rangeIn},{"rangeOut",p.rangeOut},{"loop",p.loop}};
@@ -214,7 +274,7 @@ void registerLibrary(Registry &r) {
     r.add("inspect","查询工程、轨道、素材与时间线片段。offset 和 limit 分页，id、track 筛选片段。",
           {{"scope","enum(all|summary|tracks|media|clips)"},{"track","string"},{"id","string"},
            {"offset","int[0,10000000]"},{"limit","int[1,100000]"}},inspect,false);
-    r.add("project.check","检查缺失素材、字体、LUT、音流和同轨字幕重叠，返回 issues。",{},check,false);
+    r.add("project.check","检查全部序列的缺失素材、待确认媒体、字体、LUT、音流和同轨字幕重叠，返回带序列名的 issues。",{},check,false);
     r.add("media.import","导入本地文件，返回 mediaId。同路径复用原素材。",
         {{"file","string!"},{"id","string"},{"folder","string"},{"tags","string"},{"favorite","bool"}},
         [](Context &ctx,const QJsonObject &a)->QJsonObject{
@@ -242,17 +302,8 @@ void registerLibrary(Registry &r) {
             for (auto &c:ctx.p.clips) if (c.media.path==m.path) c.media=m;
             return metadata(m);
         });
-    r.add("media.relink","重新关联同类型、同尺寸和时长的本地文件。",{{"id","string!"},{"file","string!"}},
-        [](Context &ctx,const QJsonObject &a){
-            auto &old=ctx.p.library[mediaIndex(ctx,a["id"].toString())];
-            auto m=probe(ctx,a["file"].toString()).media;
-            if (m.kind!=old.kind || m.width!=old.width || m.height!=old.height || m.durationMs!=old.durationMs ||
-                m.hasAudio!=old.hasAudio || ctx.p.mediaIndex(m.path)>=0)
-                fail("MEDIA_MISMATCH","素材参数不符或已在库中");
-            m.id=old.id;m.tags=old.tags;m.folder=old.folder;m.favorite=old.favorite;
-            for (auto &c:ctx.p.clips) if (c.media.path==old.path) c.media=m;
-            old=m;return metadata(m);
-        });
+    r.add("media.relink","按指定序列（默认当前）的素材 ID 重新关联所有序列中的同一路径。离线估算素材核对已用区间后更新参数。",
+        {{"id","string!"},{"file","string!"},{"sequence","string"}},relink);
     r.add("media.remove","从库中移除未使用素材，保留源文件。",{{"id","string!"}},
         [](Context &ctx,const QJsonObject &a)->QJsonObject{
             int i=mediaIndex(ctx,a["id"].toString());

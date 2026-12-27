@@ -550,6 +550,18 @@ void Preview::requestSegment(bool ahead) {
         if (!ahead && (rendering_!=begin || revision_!=renderRevision_)) renderer_->cancel();
         return;
     }
+    // Bound disk use and the amount of invalidation work after an edit.
+    while(segments_.size()>=24) {
+        auto farthest=segments_.end();
+        for(auto it=segments_.begin();it!=segments_.end();++it) {
+            if(it.key()==activeStart_) continue;
+            if(farthest==segments_.end() || qAbs(it.key()-begin)>qAbs(farthest.key()-begin)) farthest=it;
+        }
+        if(farthest==segments_.end()) break;
+        keys_.remove(farthest.key());
+        QFile::remove(farthest.value());
+        segments_.erase(farthest);
+    }
     if (!temp_.isValid()) {
         pause();
         notice_->setText("无法创建预览缓存目录");

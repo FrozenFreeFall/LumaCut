@@ -4,6 +4,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QComboBox>
+#include <QDesktopServices>
 #include <QDialogButtonBox>
 #include <QFile>
 #include <QFileInfo>
@@ -14,6 +15,15 @@
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QUrl>
+
+class GuideReceiver : public QObject {
+    Q_OBJECT
+public:
+    QUrl url;
+public slots:
+    void open(const QUrl &requested) { url=requested; }
+};
 
 #define CHECK(expr) do { if (!(expr)) { qCritical() << __LINE__ << #expr; return 1; } } while(0)
 
@@ -66,6 +76,14 @@ int main(int argc,char **argv) {
         for (auto *action:editor.findChildren<QAction*>()) if (action->text()==text) return action;
         return nullptr;
     };
+    const auto guidePath=app.applicationDirPath()+"/docs/guide.html";
+    CHECK(QFileInfo(guidePath).isFile());
+    auto *help=find("快速入门与使用帮助…");CHECK(help);
+    GuideReceiver receiver;
+    QDesktopServices::setUrlHandler("file",&receiver,"open");
+    help->trigger();
+    QDesktopServices::unsetUrlHandler("file");
+    CHECK(receiver.url==QUrl::fromLocalFile(guidePath));
     for (QString command:{"管理轨道…","偏好设置与快捷键…","素材与公共库…","图形与指示箭头…","工程完整性检查…","缓存与代理…"}) {
         auto *a=find(command);CHECK(a);
         bool acted=false;
@@ -97,3 +115,5 @@ int main(int argc,char **argv) {
     CHECK(warned && saved.load(file,error) && saved.width==720);
     return 0;
 }
+
+#include "studio_test.moc"

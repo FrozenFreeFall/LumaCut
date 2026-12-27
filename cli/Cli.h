@@ -31,6 +31,9 @@ QString trackName(const Project &p,int index);
 int clipIndex(const Project &p,QString id);
 int mediaIndex(const Context &ctx,QString id);
 QString newClipId(const Project &p,QString requested={});
+void setWorkspaceLimit(const QString &root);
+void workspacePath(const QString &path);
+void checkWorkspace(const Project &project);
 QString absolute(QString path);
 QString digest(const QString &path);
 QByteArray readFile(const QString &path, qint64 limit=64*1024*1024);
@@ -58,5 +61,16 @@ void registerEffects(Registry &r);
 void registerRendering(Registry &r);
 void registerLibrary(Registry &r);
 void registerProjects(Registry &r);
+void registerVoiceTools(Registry &r);
+void registerPaperEdit(Registry &r);
+void registerSeries(Registry &r);
+void registerAnalysis(Registry &r);
+void registerLive(Registry &r);
+void registerGrading(Registry &r);
+void registerPro(Registry &r);
+void registerExchange(Registry &r);
+inline bool standalone(const QString &key) {
+    return key=="batch.run" || key.startsWith("queue.") || key.startsWith("desktop.");
+}
 QJsonObject execute(const Registry &r,QJsonObject request,QString session,bool dry=false);
 }

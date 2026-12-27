@@ -97,23 +97,27 @@ int Envelope::offset(const Envelope &other,double &confidence) const {
     return best*10;
 }
 
-namespace {
-bool analyze(QWidget *parent,const Clip &c,Envelope &result,bool shortSample=false) {
+bool AVAnalysis::readEnvelope(const Clip &c,Envelope &result,QString &error,bool shortSample,
+                             const std::function<bool(int)> &advance) {
+    result.rms.clear();
+    error.clear();
     if(!c.media.hasAudio||c.freeze) {
-        QMessageBox::information(parent,"分析声音","请选择有声音的片段。");
+        error="请选择有声音的片段。";
         return false;
     }
     const auto length=qMin<qint64>(c.outMs-c.inMs,shortSample?qRound64(120000*c.speed):c.outMs-c.inMs);
     const auto start=c.reverse?c.outMs-length:c.inMs;
     const int stream=qBound(0,c.fx.value("audioStream").toInt(),qMax(0,c.media.audioStreams-1));
     const auto rate=qRound(8000./c.speed);
-    QProgressDialog progress("正在分析所选音流…","取消",0,100,parent);
-    progress.setWindowModality(Qt::WindowModal);progress.setMinimumDuration(300);
+    const auto tool=toolPath("ffmpeg");
+    if(tool.isEmpty()) { error="未找到 FFmpeg。";return false; }
     QProcess p;
-    p.start(toolPath("ffmpeg"),{"-nostdin","-v","error","-protocol_whitelist","file,pipe",
+    p.setStandardInputFile(QProcess::nullDevice());
+    p.start(tool,{"-nostdin","-v","error","-protocol_whitelist","file,pipe",
         "-ss",QString::number(start/1000.,'f',6),"-t",QString::number(length/1000.,'f',6),
         "-i",c.media.path,"-map","0:a:"+QString::number(stream),"-vn","-ac","1","-ar",QString::number(rate),
         "-f","s16le","pipe:1"});
+    if (!p.waitForStarted(10000)) {error=p.errorString();return false;}
     QByteArray data;
     do {
         p.waitForReadyRead(50);
@@ -128,16 +132,31 @@ bool analyze(QWidget *parent,const Clip &c,Envelope &result,bool shortSample=fal
             result.rms.append(std::sqrt(energy/80));
         }
         data.remove(0,160*bins);
-        progress.setValue(qMin(99,int(1000.*result.rms.size()*c.speed/length)));
-        QApplication::processEvents();
-        if(progress.wasCanceled()) { p.kill();p.waitForFinished();return false; }
+        if(advance && !advance(qMin(99,int(1000.*result.rms.size()*c.speed/length)))) {
+            p.kill();p.waitForFinished();return false;
+        }
     } while(p.state()!=QProcess::NotRunning||p.bytesAvailable());
-    if(p.exitCode()||result.rms.isEmpty()) {
-        QMessageBox::warning(parent,"音频分析失败",QString::fromUtf8(p.readAllStandardError().right(500)));
+    if(p.exitStatus()!=QProcess::NormalExit || p.exitCode()||result.rms.isEmpty()) {
+        error=QString::fromUtf8(p.readAllStandardError().right(500));
+        if(error.trimmed().isEmpty()) error="音频太短或无法读取所选音流。";
         return false;
     }
     if(c.reverse) std::reverse(result.rms.begin(),result.rms.end());
     return true;
+}
+
+namespace {
+bool analyze(QWidget *parent,const Clip &c,Envelope &result,bool shortSample=false) {
+    QProgressDialog progress("正在分析所选音流…","取消",0,100,parent);
+    progress.setWindowModality(Qt::WindowModal);progress.setMinimumDuration(300);
+    QString error;
+    const bool ok=AVAnalysis::readEnvelope(c,result,error,shortSample,[&](int percent) {
+        progress.setValue(percent);
+        QApplication::processEvents();
+        return !progress.wasCanceled();
+    });
+    if(!ok && !error.isEmpty()) QMessageBox::warning(parent,"音频分析失败",error);
+    return ok;
 }
 
 QDialogButtonBox *controls(QDialog *dialog,QVBoxLayout *layout,const QString &accept="应用") {

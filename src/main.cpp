@@ -51,7 +51,7 @@ LONG WINAPI recordException(EXCEPTION_POINTERS *exception) {
         if (file!=INVALID_HANDLE_VALUE) {
             char line[160];
             DWORD bytes;
-            auto size=wsprintfA(line,"LumaCut 2.1.0 Windows exception 0x%08lX, thread %lu\r\n",
+            auto size=wsprintfA(line,"LumaCut 2.2.0 Windows exception 0x%08lX, thread %lu\r\n",
                                 exception->ExceptionRecord->ExceptionCode,GetCurrentThreadId());
             WriteFile(file,line,DWORD(size),&bytes,nullptr);
             CloseHandle(file);
@@ -67,7 +67,7 @@ int main(int argc, char **argv) {
     QApplication app(argc, argv);
     app.setApplicationName("LumaCut");
     app.setOrganizationName("LumaCut");
-    app.setApplicationVersion("2.1.0");
+    app.setApplicationVersion("2.2.0");
     app.setStyle("Fusion");
     app.setFont(QFont("Microsoft YaHei UI", 10));
     app.setWindowIcon(glyph(Symbol::Logo));

@@ -9,8 +9,7 @@
 #include <QSet>
 
 namespace cli {
-namespace {
-void assignMedia(Context &ctx) {
+void identifyMedia(Context &ctx) {
     ctx.mediaIds.clear();
     QSet<QString> taken;
     for (auto &m:ctx.p.library) {
@@ -27,6 +26,7 @@ void assignMedia(Context &ctx) {
     }
 }
 
+namespace {
 QJsonObject configure(Context &ctx,const QJsonObject &a) {
     if (a["action"]=="project.create") {
         ctx.p=Project{};
@@ -54,7 +54,8 @@ QJsonObject openProject(Context &ctx,const QJsonObject &a) {
     QString error;
     const auto bytes=readFile(input);
     if (!ctx.p.deserialize(file,bytes,error)) fail("INVALID_PROJECT",error);
-    assignMedia(ctx);
+    checkWorkspace(ctx.p);
+    identifyMedia(ctx);
     ctx.name=QFileInfo(file).completeBaseName();
     ctx.file=a["action"]=="project.restore"?QString{}:file;
     ctx.revision=ctx.file.isEmpty()?QString{}:QString::fromLatin1(QCryptographicHash::hash(bytes,QCryptographicHash::Sha256).toHex());
@@ -99,14 +100,15 @@ void registerProjects(Registry &r) {
         const auto whisper=QCoreApplication::applicationDirPath()+"/whisper/";
         const auto cli=qEnvironmentVariable("LUMACUT_WHISPER_CLI",whisper+"whisper-cli.exe");
         const auto model=qEnvironmentVariable("LUMACUT_WHISPER_MODEL",whisper+"ggml-tiny.bin");
-        QJsonObject info{{"version",LUMA_VERSION},{"protocol",1},{"projectVersion",3},{"timeUnit","ms"},
+        QJsonObject info{{"version",LUMA_VERSION},{"protocol",1},{"projectVersion",4},{"timeUnit","ms"},
             {"maxTracks",Project::maxTracks},{"maxActions",10000},{"commands",QJsonArray::fromStringList(r.commands.keys())},
             {"ffmpeg",ffmpeg},{"ffprobe",toolPath("ffprobe")},{"speech",QFileInfo(cli).isExecutable() && QFileInfo(model).isFile()},
-            {"whisper",cli},{"model",model},{"modes",QJsonArray{"single","run","interactive"}}};
+            {"whisper",cli},{"model",model},{"modes",QJsonArray{"single","run","interactive","mcp"}}};
         if (a["probe"].toBool()) info["encoders"]=QJsonArray::fromStringList(Exporter::availableEncoders(ffmpeg));
         return info;
     },false);
     // Transport commands are handled before an editing transaction is opened.
+    r.add("mcp","启动 MCP stdio 服务，--root 指定工作区，--allow 可限定命令，--read-only 限制为查询。",{{"root","string"},{"allow","string"},{"channel","string"},{"readOnly","bool"}}, {},false);
     r.add("interactive","按行接收 JSON 请求，每行返回一个 JSON 对象，EOF 结束。",{}, {},false);
     r.add("run","执行 JSON 任务，file=- 从标准输入读取。",{{"file","string!"}}, {},false);
     r.add("validate","预演 JSON 任务，检查参数、素材、轨道与输出路径。",{{"file","string!"}}, {},false);

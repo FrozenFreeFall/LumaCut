@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LumaCut 轻剪 2.2.0 · 图文使用手册</title>
+<style>
+:root{--ink:#142f38;--text:#304954;--soft:#58717a;--line:#dbe5e5;--teal:#006d5d;--mint:#69f1cd;--paper:#fcfdfc;--sidebar:#f0f5f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:16px/1.85 "Microsoft YaHei UI","PingFang SC",sans-serif;overflow-wrap:anywhere}
+a{color:var(--teal);text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #e9a133;outline-offset:3px}
+button{cursor:pointer}
+nav{position:fixed;inset:0 auto 0 0;width:260px;overflow:auto;background:var(--sidebar);border-right:1px solid var(--line);padding:30px 20px 24px;z-index:3}
+.brand{display:flex;align-items:center;font-size:23px;letter-spacing:-.8px;font-weight:800;color:var(--ink);text-decoration:none;line-height:1.35}
+.brand small{font-size:12px;font-weight:600;margin-left:12px;letter-spacing:.5px;line-height:1.3;color:var(--teal);border:1px solid #a6c7c3;border-radius:5px;padding:3px 7px}
+.brand:before{content:"";width:10px;height:23px;background:var(--teal);margin:0 11px 0 6px;transform:skewX(-16deg);border-radius:2px}
+.edition{font-size:13px;letter-spacing:1px;color:var(--soft);margin:8px 0 22px 3px}
+nav input{border:1px solid #c7d8d7;border-radius:8px;width:100%;padding:9px 12px;background:#fff;margin-bottom:12px;font-size:14px}
+nav #toc a{display:flex;align-items:center;padding:7px 9px;text-decoration:none;color:#38535b;font-size:14px;border-radius:7px;margin:2px 0;line-height:1.65}
+nav #toc a[hidden]{display:none}
+nav #toc a:hover{background:#e2eeeb}
+nav #toc a[aria-current]{background:#d2ebe4;color:#07594e;font-weight:700}
+nav #toc i,.num,.overline{font:600 12px/1.6 Consolas,monospace;color:var(--teal);letter-spacing:1px}
+nav #toc i{min-width:31px;color:#517b76}
+#empty{font-size:13px;padding:6px}
+nav footer{font-size:13px;color:var(--soft);margin:18px 3px 0;padding-top:17px;border-top:1px solid #cddedb}
+#toggle{background:none;border:0;color:var(--teal);padding:0;margin-right:16px;font-size:13px}
+#print{background:none;border:0;color:var(--teal);padding:0}
+main{margin-left:260px;padding:0 clamp(24px,5.2vw,90px)}
+article{max-width:985px;margin:auto;padding:40px 0 90px}
+section{scroll-margin-top:18px;padding:40px 0 48px;border-top:1px solid var(--line)}
+section:first-child{border:0;padding-top:0}
+h1,h2,h3,strong{color:var(--ink)}
+h1,h2,h3{line-height:1.36;letter-spacing:-.035em}
+h1{font-size:clamp(30px,3.4vw,46px);margin:10px 0 13px}
+h2{font-size:clamp(25px,2.4vw,32px);margin:0 0 15px}
+h3{font-size:20px;margin:28px 0 10px}
+p{margin:12px 0}
+.overline{font-size:13px;letter-spacing:1.5px}
+.num{margin-bottom:9px}
+.lead{color:#405d65;margin:0 0 22px;font-size:17px}
+figure{margin:20px 0 18px}
+.frame{position:relative;display:block;margin:auto;width:fit-content;max-width:100%;overflow:hidden;border-radius:10px;box-shadow:0 2px 9px #102c3810;cursor:zoom-in}
+.frame img{display:block;max-width:100%;height:auto;margin:auto}
+figcaption{color:#526b75;font-size:14px;line-height:1.7;margin:10px 0 6px;text-align:center}
+.pin,.notes li:before{display:grid;place-items:center;border-radius:50%;font:700 14px/1 Consolas,monospace}
+.pin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;color:#002c29;background:var(--mint);border:2px solid #0a3639;box-shadow:0 0 0 2px #d2fff25c,0 2px 5px #1116;pointer-events:none}
+.clean .pin{display:none}
+.notes{list-style:none;counter-reset:item;padding:0;margin:12px 0 18px}
+.notes li{position:relative;counter-increment:item;padding:3px 0 3px 36px;margin:4px 0}
+.notes li:before{position:absolute;content:counter(item);left:0;top:6px;width:23px;height:23px;background:#c6f3e9;color:#005247}
+.steps{padding-left:1.7em}
+.steps li{padding:3px 0 3px 4px;margin:5px 0}
+.steps li::marker{font-weight:bold;color:var(--teal)}
+aside{padding:13px 18px;border-left:3px solid #249481;background:#e9f5f2;color:#204d4e;border-radius:0 8px 8px 0;margin:20px 0 4px;font-size:15px}
+.warning{background:#fff4df;border-color:#d5942a;color:#604820}
+kbd,code{font: .91em/1.55 Consolas,"Microsoft YaHei",monospace;border-radius:4px;padding:2px 5px;background:#eef3f4;color:#25444c}
+kbd{border:1px solid #ccd9db;box-shadow:0 1px #cbd6d8;white-space:nowrap;background:#fff;display:inline-block;line-height:1.35}
+.links{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:15px 0 21px}
+.links a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:14px;font-weight:600;line-height:1.6;padding:9px 15px;border:1px solid #98c8bf;border-radius:7px;background:#f8fdfb}
+.links a.primary{color:#fff;background:#006d5d;border-color:#006d5d}
+.links a:hover{box-shadow:0 0 0 3px #bce9db}
+.pair{display:grid;grid-template-columns:minmax(230px,305px) minmax(0,1fr);align-items:center;gap:30px}
+.pair.wide{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+.pair figure{margin:12px 0}
+video{width:100%;display:block;background:#102634;border-radius:9px;aspect-ratio:16/9}
+table{border-collapse:collapse;width:100%;margin:15px 0 21px;font-size:15px}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:11px 13px;vertical-align:top}
+th{color:#234c50;background:#eaf2f1}
+td:first-child{font-weight:600;color:var(--ink);min-width:9em}
+details{border-top:1px solid var(--line);padding:12px 0}
+details summary{font-weight:600;color:var(--ink);cursor:pointer}
+details summary::marker{color:var(--teal)}
+details p{margin-left:20px;color:#3b555b}
+dialog{border:0;border-radius:10px;background:#121820;padding:12px;max-width:96vw;max-height:96vh;color:white}
+dialog::backdrop{background:#0b1c22e3}
+dialog img{display:block;max-width:calc(96vw - 24px);max-height:calc(96vh - 90px);margin:auto;width:auto;height:auto;cursor:zoom-in}
+dialog.full img{max-width:none;max-height:none;cursor:zoom-out}
+dialog header{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:14px;position:sticky;top:-12px;left:0;background:#121820;padding:0 0 10px}
+dialog button{color:#121820;background:var(--mint);border:0;border-radius:5px;padding:4px 12px;white-space:nowrap}
+.end{color:#62787e;font-size:14px;display:flex;justify-content:space-between;gap:1em}
+#jump{display:none}
+@media(max-width:1020px){nav{width:220px;padding:24px 12px}main{margin-left:220px;padding:0 24px}.pair,.pair.wide{gap:17px}.pin{width:22px;height:22px;font-size:12px}}
+@media(max-width:820px){nav{width:auto;right:0;bottom:auto;max-height:86vh;padding:13px 18px;border:0;border-bottom:1px solid var(--line)}.brand{font-size:20px}#jump{display:block;position:absolute;right:18px;top:12px;font-size:14px;background:white;border:1px solid #abc8c1;border-radius:6px;color:var(--teal);padding:0 13px}.edition{display:none}nav:not(.open) #links{display:none}#links{margin-top:15px}main{margin:0;padding:0 18px}article{padding-top:84px}section{scroll-margin-top:53px;padding:30px 0}body{font-size:15px}.lead{font-size:16px}.pair,.pair.wide{display:block}td,th{font-size:14px;padding:8px}td:first-child{min-width:6em}.frame{border-radius:6px}}
+@media(max-width:550px){.pin{width:17px;height:17px;font-size:11px;border-width:1px}figcaption{font-size:13px}.steps{padding-left:1.3em}td:first-child{min-width:5.8em}kbd{white-space:normal}.links a{padding:8px 11px}}
+@media print{nav,dialog,.links,.end{display:none}main{margin:0;padding:0}article{padding:0}section{break-before:page;border:0;padding:0}section:first-child{break-before:auto}figure,tr,aside,li{break-inside:avoid}.frame img{max-height:62vh;width:auto}h2,h3{break-after:avoid}body{font-size:11pt;color:#111;print-color-adjust:exact}video{display:none}a{color:inherit}details p{display:block}}
+</style>
+</head>
+<body>
+<nav aria-label="手册目录">
+<a href="#start" class="brand">LumaCut <small>2.2.0</small></a>
+<button type="button" id="jump" aria-expanded="false" aria-controls="links">章节目录</button>
+<div id="links">
+<div class="edition">轻剪　/　图文使用手册</div>
+<input type="search" id="search" placeholder="搜索章节内容…" aria-label="按内容筛选章节">
+<div id="toc">
+<a href="#start"><i>01</i>认识剪辑工作区</a>
+<a href="#practice"><i>02</i>跟练三秒片头</a>
+<a href="#source"><i>03</i>导入与原片选段</a>
+<a href="#timeline"><i>04</i>多轨剪辑与同步</a>
+<a href="#speech"><i>05</i>语音识别与校对</a>
+<a href="#titles"><i>06</i>文字样式与双语</a>
+<a href="#paper"><i>07</i>按文稿剪口播</a>
+<a href="#motion"><i>08</i>关键帧与转场</a>
+<a href="#grade"><i>09</i>调色与构图</a>
+<a href="#audio"><i>10</i>旁白、混音与录屏</a>
+<a href="#export"><i>11</i>导出与成片检查</a>
+<a href="#series"><i>12</i>系列视频批量制作</a>
+<a href="#project"><i>13</i>保存、迁移与恢复</a>
+<a href="#faq"><i>14</i>快捷键与常见问题</a>
+</div>
+<p id="empty" hidden>没有匹配的章节，试试「导出」或「字幕」。</p>
+<footer><button type="button" id="toggle" aria-pressed="false">隐藏图中编号</button><button type="button" id="print">打印手册</button></footer></div></nav>
+<main><article>
+<section id="start">
+<div class="overline">LUMACUT　 /　桌面版使用手册　·　2.2.0</div>
+<h1>剪出第一条带字幕的短片</h1>
+<p class="lead">用一段三秒动画练习导入、分割、上字幕和导出。已经有自己的口播视频，可以直接从<a href="#speech">自动识别字幕</a>开始。</p>
+<div class="links"><a class="primary" href="#practice">开始跟练</a><a href="#export">查看导出设置</a><a href="#faq">遇到问题</a></div>
+<figure>
+<a class="frame" href="../LumaCut-Windows.png" title="点击查看原图"><img src="../LumaCut-Windows.png" alt="工作区里的五个常用位置。点击任意截图可放大查看原图。" loading="eager"><span class="pin" aria-hidden="true" style="left:8.5%;top:10%">1</span><span class="pin" aria-hidden="true" style="left:55%;top:10%">2</span><span class="pin" aria-hidden="true" style="left:96%;top:19.2%">3</span><span class="pin" aria-hidden="true" style="left:5.3%;top:64.2%">4</span><span class="pin" aria-hidden="true" style="left:84.5%;top:3.4%">5</span></a>
+<figcaption>图 01　工作区里的五个常用位置。点击任意截图可放大查看原图。</figcaption>
+</figure>
+<ol class="notes">
+<li><strong>素材库</strong>　点「导入」或按 <kbd>Ctrl+I</kbd> 选择文件。双击视频把它放到 V1 主轨。</li>
+<li><strong>预览区</strong>　上方从左到右是预览清晰度、工程画布和帧率。下方的绿色数字表示播放头位置。</li>
+<li><strong>片段属性</strong>　先在时间线上选中一个片段，再点右侧的画面、特效、文字或声音按钮。</li>
+<li><strong>时间线</strong>　绿色是主轨视频，紫色是字幕，竖白线是播放头。滚动查看其他轨道，点「适应」查看全片。</li>
+<li><strong>保存和导出</strong>　保存的 <code>.lcproj</code> 用于下次编辑。要发给别人观看，点「导出视频」生成 MP4。</li>
+</ol>
+<aside><strong>截图里的路径仅作示例。</strong> 请选择自己电脑上的文件夹。首次启动时，系统默认浏览器会自动打开这份本地手册。切回 LumaCut 即可开始剪辑。以后可通过「工具 → 快速入门与使用帮助」再次打开手册。</aside>
+</section>
+<section id="practice">
+<div class="num">02 / 跟练三秒片头</div>
+<h2>用《晨光手记》完成第一次导出</h2>
+<p>练习材料和对照成片都随手册提供。先把原片和字幕复制到同一个工作文件夹，工程也保存在这里。这样升级或移动软件时，练习仍可继续。</p>
+<div class="links"><a href="practice/title-card.mp4" download="title-card.mp4" class="primary">原片　title-card.mp4</a><a href="practice/first-light.srt" download="first-light.srt">字幕　first-light.srt</a><a href="practice/result.mp4" download="result.mp4">成片　result.mp4</a></div>
+<div class="pair"><div>
+<figure>
+<a class="frame" href="images/library.png" title="点击查看原图"><img src="images/library.png" alt="素材库中的「导入」和「添加到时间线」" loading="lazy"></a>
+<figcaption>图 02　素材库中的「导入」和「添加到时间线」</figcaption>
+</figure>
+</div><div>
+<h3>1　先把三秒视频放上主轨</h3>
+<p>打开 LumaCut，在预览区右上方选 <strong>1280 × 720、30 fps</strong>。按 <kbd>Ctrl+I</kbd> 选择 <code>title-card.mp4</code>。单击素材后点「添加到时间线」，也可直接双击素材，两种操作任选一种。</p>
+<p>V1 上应有一个片段，总时长显示为 <code>00:00:03.000</code>。若变成六秒，按 <kbd>Ctrl+Z</kbd> 撤销多加的那一次。</p>
+<p>按 <kbd>Ctrl+S</kbd>，保存为 <code>晨光手记.lcproj</code>。先把原片保留在原来的位置。</p>
+</div></div>
+<h3>2　在画面中间切一刀</h3>
+<p>单击 V1 片段。按 <kbd>Ctrl+G</kbd> 输入 <code>1.5</code>，确认后按 <kbd>Ctrl+B</kbd>。右上角的「适应」会放大时间线。两个片段各长 1.5 秒，总时长保持三秒。</p>
+<h3>3　导入两句字幕</h3>
+<p>在「文字 → 导入字幕」选择 <code>first-light.srt</code>。向上滚动时间线查看 T1。练习片没有人声，直接使用随附的文字时间轴。</p>
+<figure>
+<a class="frame" href="images/timeline.png" title="点击查看原图"><img src="images/timeline.png" alt="T1 上有两句字幕，V1 在 1.500 秒处切开。图中播放头停在 2.040 秒。" loading="lazy"><span class="pin" aria-hidden="true" style="left:17.5%;top:35%">1</span><span class="pin" aria-hidden="true" style="left:49%;top:65%">2</span><span class="pin" aria-hidden="true" style="left:63.8%;top:23%">3</span><span class="pin" aria-hidden="true" style="left:78%;top:5.7%">4</span></a>
+<figcaption>图 03　T1 上有两句字幕，V1 在 1.500 秒处切开。图中播放头停在 2.040 秒。</figcaption>
+</figure>
+<ol class="notes">
+<li>第一句「天刚亮」从 0.320 秒到 1.400 秒。第二句「海上升起第一缕光」从 1.600 秒到 2.880 秒。</li>
+<li>主轨两段在 1.500 秒处相连。这里正好是字幕空档，画面下方短暂没有文字是正常的。</li>
+<li>按 <kbd>Ctrl+G</kbd> 输入 <code>2.04</code>，应看到第二句。按 <kbd>Home</kbd> 回到开头，按空格看一遍。</li>
+<li>时间线缩放只影响查看和操作精度，片段时长保持不变。</li>
+</ol>
+<h3>4　保存工程并导出</h3><p>按 <kbd>Ctrl+S</kbd> 保存修改，再按 <kbd>Ctrl+E</kbd>。等编码器检测结束，选择 MP4、H.264 · CPU x264、完整时间线，T1 选「烧录到画面」。用「浏览」选择保存位置，点「开始导出」。完成后点「打开目录」。<a href="#export">查看导出窗口各项设置</a></p>
+<div class="pair wide"><video controls preload="metadata" playsinline aria-label="晨光手记三秒对照成片" src="practice/result.mp4">请打开 <a href="practice/result.mp4">对照成片</a>。</video><div><h3>播放对照成片</h3><p>片头图形逐渐出现，底部先后显示两句字幕。成片长三秒，共 90 帧。若视频不能在浏览器中播放，请用本地播放器打开 <code>practice/result.mp4</code>。</p></div></div>
+<aside>完成这一步后，下面的示例都可单独尝试。要保留练习成果，按 <kbd>Ctrl+Shift+S</kbd> 另存一份副本再试。</aside>
+</section>
+<section id="source">
+<div class="num">03 / 导入与原片选段</div>
+<h2>从长视频里只取需要的几秒</h2>
+<p>视频和图片双击后默认追加到 V1，纯音频追加到 A3。要把旁白放在 A2、图片放在 V2，直接拖到目标轨道。只想截取原片的一部分时，先在素材库选中它，点底部「预览」。</p>
+<figure>
+<a class="frame" href="images/source.png" title="点击查看原图"><img src="images/source.png" alt="原片选段示例。从 0.400 秒到 2.400 秒，实际取用两秒。" loading="lazy"><span class="pin" aria-hidden="true" style="left:26%;top:80%">1</span><span class="pin" aria-hidden="true" style="left:69%;top:80%">2</span><span class="pin" aria-hidden="true" style="left:29.5%;top:91%">3</span><span class="pin" aria-hidden="true" style="left:96%;top:87%">4</span></a>
+<figcaption>图 04　原片选段示例。从 0.400 秒到 2.400 秒，实际取用两秒。</figcaption>
+</figure>
+<ol class="notes">
+<li>把滑块移到要保留的起点，按 <kbd>I</kbd>，也可直接在「入点」框输入 <code>0.400</code>。</li>
+<li>在终点按 <kbd>O</kbd>，或输入 <code>2.400</code>。底部的「选段时长」应为两秒。</li>
+<li>选择「主轨」和「追加到轨道末尾」。切换到「插入播放头」时，插入位置由工程的播放头决定。</li>
+<li>点「使用选段」。如果在刚才的练习工程上追加，工程时长会从三秒变为五秒。</li>
+</ol>
+<table><thead><tr><th>放置方式</th><th>什么时候用</th></tr></thead><tbody>
+<tr><td>插入播放头</td><td>在现有主轨中间增加一个镜头，保留原来的后半段。</td></tr>
+<tr><td>覆盖播放头区间</td><td>用新画面覆盖目标时间段，先核对选段时长和被覆盖内容。</td></tr>
+<tr><td>替换所选片段</td><td>保留已剪好的时长和效果，换一条足够长的新素材。先在工程里选中待替换片段。</td></tr>
+<tr><td>追加到轨道末尾</td><td>依次拼接多个选段，无需反复把工程播放头移到末尾。</td></tr>
+</tbody></table>
+<aside>素材「预览」里的 I/O 截取原文件中的一段。主时间线里的 I/O 标记工程范围，可用来循环试听、识别字幕或局部导出。</aside>
+<h3>素材多时如何找</h3><p>左下角「文件夹」会连同子目录一起扫描。在「素材库 → 管理」设置文件夹、标签和收藏。用搜索框输入名称或标签，再筛选「未使用」，可以检查漏放的镜头。公共库保存本机文件路径，跨电脑请使用<a href="#project">打包工程</a>。</p>
+</section>
+<section id="timeline">
+<div class="num">04 / 多轨剪辑与同步</div>
+<h2>剪掉中间一段，保持字幕和声音同步</h2>
+<p>先判断哪些轨道应该跟着主画面一起移动。例如删掉一句口播时，字幕和后面的配音通常要一起前移，固定结束时间的贴图可以锁住。</p>
+<figure>
+<a class="frame" href="images/tracks.png" title="点击查看原图"><img src="images/tracks.png" alt="「剪辑 → 管理轨道」可改名、设置跟随关系，或增加轨道。" loading="lazy"><span class="pin" aria-hidden="true" style="left:32%;top:19%">1</span><span class="pin" aria-hidden="true" style="left:84%;top:39%">2</span><span class="pin" aria-hidden="true" style="left:50%;top:87%">3</span></a>
+<figcaption>图 05　「剪辑 → 管理轨道」可改名、设置跟随关系，或增加轨道。</figcaption>
+</figure>
+<ol class="notes">
+<li>双击名称可改名。V1 放主画面，V2 和 V3 放叠加画面，T1 和 T2 放字幕与标题，A1 至 A4 分别用于原声、配音、配乐和音效。</li>
+<li>保留需要联动轨道的「跟随」勾选，并在「剪辑」菜单开启「主轨跨轨波纹」。取消跟随或锁定的轨道保持原位。</li>
+<li>底部可新增视频、文字或音频轨道，最多共 64 条。删除自建轨道前要先解锁并清空。</li>
+</ol>
+<h3>删掉一段不需要的停顿</h3>
+<ol class="steps"><li>在主时间线上先点 V1。用方向键逐帧找到停顿起点，按 <kbd>I</kbd>。到停顿终点按 <kbd>O</kbd>，用 <kbd>L</kbd> 循环核对。</li><li>先锁定需原位保留的轨道，再用「剪辑 → 波纹删除入点到出点」。这条命令会联动参与波纹的轨道，即使全局的主轨跨轨波纹开关未打开。</li><li>从剪辑点前一秒开始回放，检查下句的第一个字、嘴型和字幕。删多了按 <kbd>Ctrl+Z</kbd>。只剪 V1 也可在两端分割后选中间段删除。</li></ol>
+<p><strong>常用区别</strong>　<kbd>Ctrl+B</kbd> 分割当前片段或已关联的片段。<kbd>Ctrl+Shift+B</kbd> 分割所有经过播放头且未锁定的轨道。工具栏「复制」相当于 <kbd>Ctrl+D</kbd>，在选中内容末尾插入副本。要粘到别处，用 <kbd>Ctrl+C</kbd>，移动播放头后按 <kbd>Ctrl+V</kbd>。</p>
+<p>想整体移动可多选后按 <kbd>Ctrl+Shift+G</kbd> 编组，<kbd>Ctrl+Alt+G</kbd> 解组。要让原声与画面同步切开，使用「剪辑 → 编组、关联和复合片段 → 关联片段（同步分割）」。</p>
+</section>
+<section id="speech">
+<div class="num">05 / 语音识别与校对</div>
+<h2>把人声转成可以修改的字幕</h2>
+<p>换成有清晰人声的视频，先在时间线上试听。解锁 T1，打开「文字 → 自动识别字幕」。已有字幕文件时可直接用「文字 → 导入字幕」，跳到本节的校对步骤。</p>
+<figure>
+<a class="frame" href="images/speech.png" title="点击查看原图"><img src="images/speech.png" alt="本地语音识别。程序和模型路径应指向当前电脑上的文件。" loading="lazy"><span class="pin" aria-hidden="true" style="left:63%;top:14%">1</span><span class="pin" aria-hidden="true" style="left:57%;top:26%">2</span><span class="pin" aria-hidden="true" style="left:90%;top:48%">3</span><span class="pin" aria-hidden="true" style="left:73%;top:92%">4</span></a>
+<figcaption>图 06　本地语音识别。程序和模型路径应指向当前电脑上的文件。</figcaption>
+</figure>
+<ol class="notes">
+<li><strong>选音源。</strong>单人旁白优先选对应音轨，也可选当前片段或未静音轨道的混音。外部文件从工程零秒起算，注意和已有画面对齐。</li>
+<li><strong>选范围。</strong>局部重做时，先在主时间线用 I/O 标好区间，再勾「仅识别 I/O 标记区间」。建议勾选「保留手工输入、导入与已校对的字幕」。</li>
+<li><strong>检查本机文件。</strong>完整便携包的 <code>whisper</code> 目录里有 <code>whisper-cli.exe</code> 和 <code>ggml-tiny.bin</code>。路径为空时点「浏览」指定。普通话可在「原声语言」选中文。</li>
+<li><strong>点「开始识别」。</strong>完成后回到 T1，检查第一句与最后一句。需要按声音逐字高亮时，识别前勾选词元时间选项，识别程序须支持完整 JSON。</li>
+</ol>
+<h3>逐句修正和批量替换</h3><p>打开「文字 → 校对字幕与批量替换」。下图用练习字幕演示把「第一缕光」改成「第一缕晨光」。</p>
+<figure>
+<a class="frame" href="images/proof.png" title="点击查看原图"><img src="images/proof.png" alt="校对窗口显示两句 T1 字幕。图中找到一条匹配，还没有执行替换。" loading="lazy"><span class="pin" aria-hidden="true" style="left:36%;top:7%">1</span><span class="pin" aria-hidden="true" style="left:51%;top:21%">2</span><span class="pin" aria-hidden="true" style="left:74%;top:58%">3</span><span class="pin" aria-hidden="true" style="left:59%;top:74.8%">4</span><span class="pin" aria-hidden="true" style="left:80%;top:93%">5</span></a>
+<figcaption>图 07　校对窗口显示两句 T1 字幕。图中找到一条匹配，还没有执行替换。</figcaption>
+</figure>
+<ol class="notes">
+<li>在左上输入要找的文字，右侧输入正确写法。先用「下一条」看上下文，确认后点「全部替换」。</li>
+<li>点选一行，核对该句的起止时间和前后两句的间隔。</li>
+<li>只改一处时，在中间编辑框改字。多行字幕可以保留换行。</li>
+<li>有声音的素材可点「试听本句」。调起点和终点，必要时在光标处分句、合并下句，或用「下一处异常」检查重叠和过短的字幕。</li>
+<li>点「应用」提交本轮校对，再保存工程。误改多句时可用一次 <kbd>Ctrl+Z</kbd> 撤销本轮修改。</li>
+</ol>
+<h3>反复出现的人名和术语</h3><p>打开「AI → 字幕检查、纠错词典与逐字高亮」。每行输入一条规则，例如 <code>剪集=剪辑</code>。点击「检查字幕并预览纠错」，逐行核对原文和修正结果，取消不合适的勾选，再点「应用勾选项并保存词典」。</p>
+<figure>
+<a class="frame" href="images/review.png" title="点击查看原图"><img src="images/review.png" alt="词典修正只勾选了第二句。字数、阅读速度和最短时长可分别设置。" loading="lazy"></a>
+<figcaption>图 08　词典修正只勾选了第二句。字数、阅读速度和最短时长可分别设置。</figcaption>
+</figure>
+<aside>轻量语音模型容易听错人名、地名、数字和专业名词。没有词元时间时，逐字高亮按显示时长分配，剪词前要听实际切点。</aside>
+</section>
+<section id="titles">
+<div class="num">06 / 文字样式与双语</div>
+<h2>统一字幕样式，添加第二种语言</h2>
+<p>先将播放头移到文字出现的位置。用「文字 → 添加字幕」添加 T1 字幕，或用「添加标题」制作 T2 标题。默认时长三秒，拖片段左右边缘可以改变时长。</p><p>选中 T1 中的一句，点右侧「文字样式」。如图，左边是合成预览，右边是这句的文字属性。</p>
+<figure>
+<a class="frame" href="images/text.png" title="点击查看原图"><img src="images/text.png" alt="文字面板可调整字体、描边、背景、投影、进出动画和逐字高亮。" loading="lazy"><span class="pin" aria-hidden="true" style="left:93%;top:17%">1</span><span class="pin" aria-hidden="true" style="left:94%;top:52%">2</span><span class="pin" aria-hidden="true" style="left:95%;top:85%">3</span><span class="pin" aria-hidden="true" style="left:28%;top:78%">4</span></a>
+<figcaption>图 09　文字面板可调整字体、描边、背景、投影、进出动画和逐字高亮。</figcaption>
+</figure>
+<ol class="notes">
+<li>先检查文字和换行。中文建议选择本机已安装且包含所需汉字的字体。</li>
+<li>亮背景上优先试用白字加深色描边或半透明底。预览最长的一句，检查两侧是否被裁掉。</li>
+<li>想统一整条字幕轨，勾选「样式应用到同轨所有文字（保留内容与位置）」。只改一句时保持未勾选。</li>
+<li>点「刷新预览」，确认后点右下「应用」。暂停时可在主预览区拖动所选文字。</li>
+</ol>
+<h3>做双语字幕，先决定如何交付</h3><table><thead><tr><th>想要的效果</th><th>操作</th></tr></thead><tbody>
+<tr><td>原文和译文一起移动</td><td>先导入原文，选「文字 → 合并双语 SRT」导入译文。程序按时间重叠匹配，把译文追加在同一句下方。</td></tr>
+<tr><td>两种语言用不同字体</td><td>在「文字」菜单选择「导入独立译文轨」，分别设置两条文字轨的位置和字号，检查是否互相遮挡。</td></tr>
+<tr><td>已有逐句翻译表</td><td>用「AI → 用本地逐句翻译表生成译文轨」。UTF-8 JSON 表按整句精确匹配，需要自己准备译文。</td></tr></tbody></table>
+<p>「文字 → 导出字幕」默认导出 T1，也能指定其他文字轨或选择全部可见文字。SRT 保存时间和文字。需要保留描边与动画，导出视频时选择烧录。</p>
+</section>
+<section id="paper">
+<div class="num">07 / 按文稿剪口播</div>
+<h2>选一句话，剪掉对应的声音和画面</h2>
+<aside class="warning"><strong>只改错字，请用字幕校对。</strong> 文稿剪辑会删除对应时段的主画面和声音。建议先保存工程，用「工具 → 创建工程版本」留一个粗剪前的版本。</aside>
+<p>在口播视频上生成或导入字幕。解锁主轨和目标字幕轨，在「剪辑 → 管理轨道」确认该字幕轨勾选了「跟随」。打开「AI → 文稿剪辑与口播粗剪」。</p>
+<figure>
+<a class="frame" href="images/paper.png" title="点击查看原图"><img src="images/paper.png" alt="右侧已勾选第二句的 1.280 秒区间。用练习工程可以观察时间变化，有声素材可试听剪口。" loading="lazy"><span class="pin" aria-hidden="true" style="left:35%;top:15%">1</span><span class="pin" aria-hidden="true" style="left:46%;top:56%">2</span><span class="pin" aria-hidden="true" style="left:48%;top:66%">3</span><span class="pin" aria-hidden="true" style="left:92%;top:55%">4</span><span class="pin" aria-hidden="true" style="left:76%;top:83%">5</span><span class="pin" aria-hidden="true" style="left:81%;top:96%">6</span></a>
+<figcaption>图 10　右侧已勾选第二句的 1.280 秒区间。用练习工程可以观察时间变化，有声素材可试听剪口。</figcaption>
+</figure>
+<ol class="notes">
+<li>选择字幕轨，单击要删的那句。双击可播放原句。</li>
+<li>只删一个口头禅时，在下方正文中选中对应文字。没有选字时会把整句列为待删。</li>
+<li>点「将所选字词或整句加入删减列表」。也可以按口头禅列表查找，或选分析音源后查找过长停顿。</li>
+<li>检查右侧的每一项，取消勾选要保留的停顿和语气词。看左下角的总删减时长。</li>
+<li>依次点「播放原段」和「试听剪后衔接」。如果听到吞字，取消该项，回到时间线逐帧精修。</li>
+<li>确认后点「应用勾选的删减」。回到主时间线检查配音、字幕及叠加画面是否仍然同步。</li>
+</ol>
+<p>以图中的三秒练习为例，删减从 1.600 秒到 2.880 秒，时长减少 1.280 秒，剩余约 1.720 秒。时间由字幕估算时，留意辅音、呼吸和停顿。</p>
+</section>
+<section id="motion">
+<div class="num">08 / 关键帧与转场</div>
+<h2>让画面缓缓推近，再衔接下一个镜头</h2>
+<p>继续用三秒练习，选择 V1 的<strong>第二段</strong>，点击右侧「画面 · 关键帧」。这段在工程的 1.500 秒处开始，面板的「片段内定位」却从 0 秒开始计时。</p>
+<figure>
+<a class="frame" href="images/keys.png" title="点击查看原图"><img src="images/keys.png" alt="让第二段的画面在一秒内从 100% 推近到 115%。下方列表显示两个关键帧。" loading="lazy"><span class="pin" aria-hidden="true" style="left:49%;top:72%">1</span><span class="pin" aria-hidden="true" style="left:89%;top:22%">2</span><span class="pin" aria-hidden="true" style="left:89%;top:45%">3</span><span class="pin" aria-hidden="true" style="left:40%;top:77%">4</span><span class="pin" aria-hidden="true" style="left:50%;top:85%">5</span><span class="pin" aria-hidden="true" style="left:85%;top:96%">6</span></a>
+<figcaption>图 11　让第二段的画面在一秒内从 100% 推近到 115%。下方列表显示两个关键帧。</figcaption>
+</figure>
+<ol class="notes">
+<li>将「片段内定位」设为 <strong>0.000 秒</strong>，缩放保持 100%，点一次「写入关键帧」。</li>
+<li>再把「片段内定位」改为 <strong>1.000 秒</strong>。将右侧「缩放」设为 115%。</li>
+<li>把「进入关键帧的曲线」选为「平滑」，让第二个关键帧前的运动平缓下来。</li>
+<li>再点「写入关键帧」。如需改动，先点列表中对应的一行再修改。</li>
+<li>检查下方有两行，时间分别为 0 和 1 秒。点「刷新预览」并播放。</li>
+<li>点「应用」。回到主时间线时，第二个关键帧在工程 <strong>2.500 秒</strong>处。</li>
+</ol>
+<aside>选择「运动预设」会替换已有关键帧。想保留手工关键帧时，保持「保留关键帧」。</aside>
+<h3>给两个镜头加转场</h3><p>选中后一个画面片段，点「调色 · 特效 · 转场」，在「效果」页的「入场转场」选择效果。下图的「推近」持续 500 毫秒。先回放剪辑点前后，再决定是否缩短。</p>
+<figure>
+<a class="frame" href="images/effects.png" title="点击查看原图"><img src="images/effects.png" alt="「入场转场」控制切换效果。「画面」页的运动预设用于片段内部的运动。" loading="lazy"></a>
+<figcaption>图 12　「入场转场」控制切换效果。「画面」页的运动预设用于片段内部的运动。</figcaption>
+</figure>
+<p>普通「交叉溶解」会延展前一段末帧。「动态交叉溶解（含声音）」会读取前一段出点以后的原始音画，需要在原片末尾留出未用时长。</p>
+<p>需要快慢变化时，选择至少 0.3 秒的视频或音频，打开「剪辑 → 曲线变速」。设置起始、中间和结束速度，点「应用到片段」。生成的最多 24 个定速小段可以分别调整，一次撤销可还原整次变速。</p>
+</section>
+<section id="grade">
+<div class="num">09 / 调色与构图</div>
+<h2>调亮暗部，再做一版竖屏视频</h2>
+<h3>调整明暗与色彩</h3><p>选中一个画面片段，在「调色 · 特效 · 转场」先微调曝光、对比度与色温。需要单独控制暗部和亮部时，打开「工具 → 高级调色」。</p>
+<figure>
+<a class="frame" href="images/grading.png" title="点击查看原图"><img src="images/grading.png" alt="RGB 曲线、合成预览和亮度波形。默认曲线为直线。" loading="lazy"><span class="pin" aria-hidden="true" style="left:25%;top:5%">1</span><span class="pin" aria-hidden="true" style="left:48%;top:63%">2</span><span class="pin" aria-hidden="true" style="left:91%;top:36%">3</span><span class="pin" aria-hidden="true" style="left:78%;top:93%">4</span></a>
+<figcaption>图 13　RGB 曲线、合成预览和亮度波形。默认曲线为直线。</figcaption>
+</figure>
+<ol class="notes">
+<li>使用「总曲线」调明暗。切到单独的颜色通道时，一次只改一个通道，便于比较前后差异。</li>
+<li>在左下区域的线上单击增加控制点，稍向上拖动以提亮暗部。右键移除控制点，或点「重置当前曲线」。</li>
+<li>右侧可切换亮度波形、RGB 直方图或矢量图。观察画面和示波器，留意高光与暗部是否仍有细节。</li>
+<li>降低「调色强度」可减弱整套调整。这里是近似预览，确认后用「工具 → 示波器」复查实际合成帧。</li>
+</ol>
+<h3>保留横版，另做一份竖版</h3><ol class="steps">
+<li>先保存工程。在「工具 → 工程序列 → 复制当前序列」中命名为「竖版」。程序会切到新副本。</li>
+<li>用「剪辑 → 横竖屏构图」把画布设为竖屏 9:16。要保留横版两侧的标题或人物，选「完整显示 · 模糊背景」。允许裁掉边缘时可试「居中填满」。</li>
+<li>选择「主轨全部片段」，确认后重新放置字幕、角标与画中画。检查每个镜头的首尾和运动幅度最大的位置。</li>
+<li>导出当前竖版。用「工具 → 工程序列 → 切换序列」回到原来的横版，再单独导出。</li></ol>
+<figure>
+<a class="frame" href="images/portrait.png" title="点击查看原图"><img src="images/portrait.png" alt="完整显示可以保留横向构图。模糊背景填充竖屏中的空白区域。" loading="lazy"></a>
+<figcaption>图 14　完整显示可以保留横向构图。模糊背景填充竖屏中的空白区域。</figcaption>
+</figure>
+<aside>即使「应用范围」只选当前片段，画布也会切换整个当前序列。「细节优先填满」根据缩略图选择裁切位置，遇到走动的人物需要逐段检查。</aside>
+</section>
+<section id="audio">
+<div class="num">10 / 旁白、混音与录屏</div>
+<h2>让旁白清楚，配乐随人声降低</h2>
+<p>拍摄现场有声音时，选中视频，点「剪辑 → 音频分离到 A1」。软件把原声放到 A1，并将视频自身音量置零，避免叠音。两段会自动关联。要单独切声音，用「剪辑 → 编组、关联和复合片段 → 解除关联」。</p>
+<h3>录旁白或导入配音</h3>
+<p>将播放头放到解说起点。选「音画 → 播放头录制旁白到 A2」，倒计时后跟着画面录音。已有音频直接拖到 A2。需要录屏时，点顶栏「录制」，选「录制桌面」或「录制指定窗口」，核对窗口与音源，点「开始录制」，结束时点「停止并保存」。</p>
+<p>要按字幕对齐已有录音，可用「AI → 本地文字配音与字幕对齐」。选择「将现有录音逐段对齐字幕」，保证每句对应一段录音、字幕时间不重叠。也能使用 Windows SAPI 音色朗读。导出 WAV 前可勾选「完成后添加到配音轨 A2」。</p>
+<h3>有旁白时自动降低配乐</h3><p>把自己的背景音频放到 A3。选中<strong>需要变小声的配乐片段</strong>，点右侧「声音 · 混音」。</p>
+<figure>
+<a class="frame" href="images/audio.png" title="点击查看原图"><img src="images/audio.png" alt="声音选项的位置示例。做配乐避让时，先选配乐片段，再勾选面板最下方的选项。" loading="lazy"><span class="pin" aria-hidden="true" style="left:89%;top:11%">1</span><span class="pin" aria-hidden="true" style="left:92%;top:71%">2</span><span class="pin" aria-hidden="true" style="left:94%;top:86%">3</span></a>
+<figcaption>图 15　声音选项的位置示例。做配乐避让时，先选配乐片段，再勾选面板最下方的选项。</figcaption>
+</figure>
+<ol class="notes">
+<li>先调这段音频的「音量」。需要处理整条轨道时，从「音画 → 分轨混音台与电平表」调整。</li>
+<li>设定「淡入」和「淡出」，单位为毫秒。可以从 300 毫秒试起，避免音频突然开始或结束。</li>
+<li>勾选「A2 配音讲话时自动降低此轨音量」，点「应用」。分别试听有人说话和没有人说话的部分。</li>
+</ol>
+<aside>有回声时先独奏或静音逐轨排查。检查原声、分离后的 A1 和新旁白是否重复播放了同一段录音。</aside>
+</section>
+<section id="export">
+<div class="num">11 / 导出与成片检查</div>
+<h2>选对字幕方式，交付一版或多版成片</h2>
+<p>按 <kbd>Ctrl+E</kbd> 打开「导出与任务队列」。第一次打开需要检测当前电脑的编码器。下图为三秒练习工程的单文件导出。</p>
+<figure>
+<a class="frame" href="images/export.png" title="点击查看原图"><img src="images/export.png" alt="单文件导出。选择保存到自己的工作文件夹，图中路径仅作示例。" loading="lazy"><span class="pin" aria-hidden="true" style="left:35%;top:12%">1</span><span class="pin" aria-hidden="true" style="left:34%;top:19%">2</span><span class="pin" aria-hidden="true" style="left:36%;top:58%">3</span><span class="pin" aria-hidden="true" style="left:35%;top:72%">4</span><span class="pin" aria-hidden="true" style="left:87%;top:9%">5</span><span class="pin" aria-hidden="true" style="left:94%;top:91%">6</span></a>
+<figcaption>图 16　单文件导出。选择保存到自己的工作文件夹，图中路径仅作示例。</figcaption>
+</figure>
+<ol class="notes">
+<li>将「应用预设」设为「工程设置」，格式选 MP4，核对画布和帧率。选择竖屏预设后也要核对画面是否需要重新构图。</li>
+<li>先选「H.264 · CPU x264」。码率为「自动 · 按画质」时，画质参数越小越清晰。手动指定码率后，画质参数不生效。</li>
+<li>整片选「完整时间线」。只要 I/O 之间的一段，选「时间线标记区间」。也可以手动输入起点和终点。</li>
+<li>选「T1 字幕」的处理方式。练习成片选「烧录到画面」。下方还有封面和发布前检测选项。</li>
+<li>填不带扩展名的文件名，点「浏览」选择文件夹。上方显示的是估算大小。遇到同名文件会自动编号。</li>
+<li>只做一版且队列为空时直接点「开始导出」。完成后点「打开目录」，用播放器检查实际文件。</li>
+</ol>
+<h3>怎样选字幕格式</h3><table><thead><tr><th>T1 字幕</th><th>交付结果</th></tr></thead><tbody>
+<tr><td>烧录到画面</td><td>文字直接进入画面，字幕样式和动画保留，播放器不能单独关闭。适合直接分享。</td></tr>
+<tr><td>同名外挂 SRT</td><td>同一个文件夹里有视频和同名 SRT。两个文件一起交付，播放器需支持加载字幕。</td></tr>
+<tr><td>内封可关闭字幕</td><td>字幕作为文件内的一条流。选用支持的封装，并在目标播放器测试切换。</td></tr>
+<tr><td>不输出 T1</td><td>只排除 T1。要交付完全无字版，还需检查其他文字轨、片段字幕和原素材里已有的文字。</td></tr></tbody></table>
+<h3>一次导出烧录版和外挂版</h3><ol class="steps"><li>文件名填「晨光手记」，选择烧录，点「加入队列」。</li><li>文件名改为「晨光手记-外挂」，T1 选「同名外挂 SRT」，再点「加入队列」。</li><li>确认右侧有两个等待中的任务，点「执行队列 (2)」。输出应有两个 MP4 文件和一个与外挂版同名的 SRT 文件。</li></ol>
+<figure>
+<a class="frame" href="images/queue.png" title="点击查看原图"><img src="images/queue.png" alt="队列保存每次加入时的工程快照和设置。改左边的参数不会更新已加入的任务。" loading="lazy"><span class="pin" aria-hidden="true" style="left:51%;top:26%">1</span><span class="pin" aria-hidden="true" style="left:91%;top:42%">2</span><span class="pin" aria-hidden="true" style="left:92%;top:91%">3</span></a>
+<figcaption>图 17　队列保存每次加入时的工程快照和设置。改左边的参数不会更新已加入的任务。</figcaption>
+</figure>
+<ol class="notes">
+<li>不同规格逐一加入。要改已入队的任务，选中后点「移除」，改好参数再加一次。</li>
+<li>检查文件名、时长与分辨率。「批量任务 → 按时间标记分段加入」使用 M 标记。要保存未完成任务，手动选择「保存未完成队列」。</li>
+<li>执行后可在后台继续工作。暂停在当前渲染分段完成后生效，载入保存的队列时未完成任务从头执行。</li>
+</ol>
+<h3>发布前再看一次</h3><p>在左侧向下滚动，勾选「发布前检测黑帧、停帧和静音」，然后再加入任务。完成后双击任务查看报告。用 <kbd>Ctrl+G</kbd> 跳到提示时间附近复核。静态片头、刻意留黑和无声素材都可能触发提示。</p>
+<p>只要封面可用「剪辑 → 制作封面」。需要逐帧图片可选 PNG 序列。选 MOV 或 PNG 时可按需保留透明通道。只要声音可选择 WAV、MP3、M4A 或 FLAC。</p>
+</section>
+<section id="series">
+<div class="num">12 / 系列视频批量制作</div>
+<h2>用两行表格生成两集短片</h2>
+<p>同一条片子要多个规格，用导出队列。每集标题、正文和时长都不同，用「AI → 系列视频批量制作」。程序目录的 <code>examples</code> 里有一套两集示例。</p>
+<figure>
+<a class="frame" href="images/series.png" title="点击查看原图"><img src="images/series.png" alt="两行数据均显示「预演通过」。此时只核对了计划，尚未制作成片。" loading="lazy"><span class="pin" aria-hidden="true" style="left:84%;top:9%">1</span><span class="pin" aria-hidden="true" style="left:84%;top:15%">2</span><span class="pin" aria-hidden="true" style="left:84%;top:22%">3</span><span class="pin" aria-hidden="true" style="left:4.5%;top:40.8%">4</span><span class="pin" aria-hidden="true" style="left:87%;top:60%">5</span></a>
+<figcaption>图 18　两行数据均显示「预演通过」。此时只核对了计划，尚未制作成片。</figcaption>
+</figure>
+<ol class="notes">
+<li>任务模板选择 <a href='../examples/series-template.json' download>series-template.json</a>。里面的 <code>{{title}}</code> 会取数据表中同名列的值。</li>
+<li>分集数据选择 <a href='../examples/series-rows.csv' download>series-rows.csv</a>。示例第一行是「清晨的码头」，第二行是「入夜的街巷」。编辑表格时请保留列名与集数前导零，保存为 UTF-8 CSV。</li>
+<li>选择已经建好的空输出文件夹。首次运行「制作报告」留空。素材相对路径从模板所在文件夹计算。</li>
+<li>先点「预演」，检查每行状态和输出文件名。遇到缺列或素材离线时先修正对应数据，再预演。</li>
+<li>两行均通过后点「开始制作」。完成后点「打开目录」。示例每集生成工程、SRT、JPG，以及横版和竖版各一个 MP4。</li>
+</ol>
+<aside>暂停会等当前一集结束。制作中断后，选择原来的 JSON 制作报告，点「从报告重试」。这里用的任务模板是 JSON，普通「工具 → 模板与预设」保存的是 <code>.lctpl</code> 工程模板。</aside>
+</section>
+<section id="project">
+<div class="num">13 / 保存、迁移与恢复</div>
+<h2>留住修改前的版本，换电脑继续剪</h2>
+<h3>根据要保留的内容选择保存方式</h3>
+<table><thead><tr><th>需要什么</th><th>操作和结果</th></tr></thead><tbody>
+<tr><td>下次继续剪</td><td><kbd>Ctrl+S</kbd> 保存 <code>.lcproj</code>。工程引用原始文件，保留原片和 LUT。用 <kbd>Ctrl+O</kbd> 重新打开。</td></tr>
+<tr><td>尝试另一版</td><td><kbd>Ctrl+Shift+S</kbd> 另存一个独立工程。想在同一文件里保留横竖两版，可复制当前序列。导出时使用当前序列。</td></tr>
+<tr><td>记录修改节点</td><td>先保存工程，再到「工具 → 创建工程版本」，填写「口播精剪前」等说明。版本保存在工程旁的 <code>片名.lcproj.versions</code> 文件夹里。</td></tr>
+<tr><td>回到旧版</td><td>「工具 → 对比与恢复版本」里选一个版本，核对时长及片段增减。恢复可以撤销，再次保存才会写回原工程。</td></tr>
+<tr><td>换电脑或交接</td><td>先做「工程 → 工程完整性检查」，再用「工程 → 打包工程和素材」。若只需要已剪入的素材，选择「仅打包时间线使用的素材」。复制整个打包目录，用其中的工程验证。</td></tr>
+</tbody></table>
+<p>打开旧工程想保留兼容性时，请先另存副本。2.2.0 能读格式 1 至 4，默认单序列保存为格式 3，多序列或更名后的序列保存为格式 4。</p>
+<h3>原片移动了，工程提示离线</h3><p>打开工程，选择「工程 → 重新关联素材」，指向素材的新根目录。遇到同名文件时核对内容与时长。重新打开「工程完整性检查」确认缺失项，在时间线查看几处镜头，再保存副本。</p>
+<h3>遇到闪退或预览卡顿</h3><p>异常退出后直接启动程序，不带工程参数，查看是否提示恢复草稿。恢复后立即另存。已有工程还可以在「工程 → 最近工程 → 查看历史备份」查找副本。</p>
+<figure>
+<a class="frame" href="images/preferences.png" title="点击查看原图"><img src="images/preferences.png" alt="「工具 → 偏好设置与快捷键」设置新工程默认值、草稿间隔、预览清晰度和编码器。" loading="lazy"><span class="pin" aria-hidden="true" style="left:71%;top:34%">1</span><span class="pin" aria-hidden="true" style="left:70%;top:43%">2</span><span class="pin" aria-hidden="true" style="left:69%;top:51%">3</span></a>
+<figcaption>图 19　「工具 → 偏好设置与快捷键」设置新工程默认值、草稿间隔、预览清晰度和编码器。</figcaption>
+</figure>
+<ol class="notes">
+<li>自动草稿间隔默认为 5 秒，可以调到 2 至 300 秒。重要修改后仍要手动保存。</li>
+<li>预览清晰度先试 1/2，仍不流畅再试 1/4。低清预览会生成代理文件，最终导出读取原素材。</li>
+<li>预览编码可选择 CPU 或可用的显卡。复杂效果按 5 秒窗口合成，勾选空闲预渲染可提前处理下一段。</li>
+</ol>
+<p>代理和分析进度在「工具 → 后台任务」查看。空间不足时，先保存工程，再到「工具 → 缓存与代理」清除可重新生成的文件。反馈问题前检查诊断报告中是否含有不想分享的本机路径。</p>
+</section>
+<section id="faq">
+<div class="num">14 / 快捷键与常见问题</div>
+<h2>剪辑时的快捷键和排查方法</h2>
+<p>先点时间线再按快捷键。若正在编辑文字，复制、粘贴和撤销会作用于输入框。菜单快捷键可到「工具 → 偏好设置与快捷键 → 菜单快捷键」查看和修改。</p>
+<figure>
+<a class="frame" href="images/search.png" title="点击查看原图"><img src="images/search.png" alt="按 Ctrl+Shift+P 搜索命令，输入「字幕」便能找到识别、校对、导出等入口。" loading="lazy"></a>
+<figcaption>图 20　按 Ctrl+Shift+P 搜索命令，输入「字幕」便能找到识别、校对、导出等入口。</figcaption>
+</figure>
+<table><thead><tr><th>操作</th><th>快捷键或手势</th></tr></thead><tbody>
+<tr><td>新建 / 打开 / 保存 / 另存</td><td>Ctrl+N　/　Ctrl+O　/　Ctrl+S　/　Ctrl+Shift+S</td></tr>
+<tr><td>导入 / 导出</td><td>Ctrl+I　/　Ctrl+E</td></tr>
+<tr><td>播放、暂停 / 跳到首尾</td><td>空格　/　Home、End</td></tr>
+<tr><td>逐帧前后 / 输入时间</td><td>←、→　/　Ctrl+G，可输入 1.5 或 00:00:01.500</td></tr>
+<tr><td>分割 / 分割全部未锁轨</td><td>Ctrl+B　/　Ctrl+Shift+B</td></tr>
+<tr><td>复制副本 / 删除</td><td>Ctrl+D　/　Delete</td></tr>
+<tr><td>剪切 / 复制 / 粘贴</td><td>Ctrl+X　/　Ctrl+C　/　Ctrl+V</td></tr>
+<tr><td>撤销 / 重做</td><td>Ctrl+Z　/　Ctrl+Y</td></tr>
+<tr><td>复制属性 / 选择性粘贴</td><td>Ctrl+Alt+C　/　Ctrl+Alt+V</td></tr>
+<tr><td>入点 / 出点 / 循环</td><td>I　/　O　/　L。右键标尺可清除区间</td></tr>
+<tr><td>时间标记 / 上一个或下一个</td><td>M　/　Ctrl+←、Ctrl+→</td></tr>
+<tr><td>时间线缩放 / 水平滚动</td><td>Ctrl+滚轮　/　Shift+滚轮。拖动时按 Alt 临时取消吸附</td></tr>
+</tbody></table>
+<h3>按现象排查</h3>
+<details open><summary>素材已经导入，为什么预览仍然为空？</summary><p>确认 V1 上有片段，播放头位于片段内，画面轨的眼睛图标处于可见状态。若素材库里有文件、时间线上没有，双击该素材或拖到主轨。</p></details>
+<details><summary>点击分割，时间线没有变化</summary><p>选中目标片段并解锁轨道，把播放头移到片段内部。切点两侧各需至少一个工程帧。若片段与原声关联，也请检查关联轨道是否锁定。</p></details>
+<details><summary>自动识别没有生成字幕</summary><p>先试听音源。确认 T1 解锁，选择的轨道未静音，I/O 范围内有人声。再检查识别程序、模型及 DLL 是否完整。随附练习片没有口播，应导入 first-light.srt。</p></details>
+<details><summary>视频没有字幕，或字幕出现两遍</summary><p>确认 T1 的眼睛图标已打开，字幕时间与导出范围重叠。外挂文件需要播放器加载。若已烧录，先关闭播放器自动加载同名字幕的功能，再排查其他文字轨或视频里的原有字幕。</p></details>
+<details><summary>为什么只导出一小段，或者导出的还是旧画面？</summary><p>选择「完整时间线」。已经加入队列的任务保留加入时的工程快照，后续剪辑不会更新它。移除旧任务，确认参数后重新加入。</p></details>
+<details><summary>开始导出按钮灰色，或提示找不到编码器</summary><p>先等编码器检测结束，检查输出目录可写、时间范围有效、片段没有离线。完整便携版应同时保留 ffmpeg.exe 和 ffprobe.exe。先试 MP4 与 H.264 · CPU x264。</p></details>
+<details><summary>为什么不能覆盖工程？</summary><p>查看是否有另一个窗口正在编辑同一工程，或磁盘文件已被其他程序更新。按 Ctrl+Shift+S 另存当前修改，核对两个副本后再决定保留哪一份。</p></details>
+</section>
+<div class="end"><span>LumaCut 轻剪 · Windows x64 · 2.2.0</span><a href="#start">返回开头 ↑</a></div>
+</article></main>
+<dialog id="view" aria-label="截图原图"><header><span id="description"></span><button type="button" id="close">关闭 ×</button></header><img alt="" id="original"></dialog>
+<script>
+const el = id => document.getElementById(id);
+const menu = document.querySelector('nav'), links = Array.from(document.querySelectorAll('#toc a'));
+const sections = links.map(a => document.querySelector(a.hash));
+const index = links.map((a,i) => (a.textContent + ' ' + sections[i].textContent).toLowerCase());
+function mark() {
+  const current = sections.reduce((k,section,i) => section.getBoundingClientRect().top < 112 ? i : k, 0);
+  links.forEach((a,i) => i===current ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'));
+}
+function expand(value) {
+  menu.classList.toggle('open',value);
+  el('jump').setAttribute('aria-expanded',String(value));
+  el('jump').textContent = value ? '收起目录' : '章节目录';
+}
+function filter() {
+  const q=el('search').value.trim().toLowerCase();
+  links.forEach((a,i) => a.hidden = !index[i].includes(q));
+  el('empty').hidden=links.some(a=>!a.hidden);
+}
+el('search').oninput=filter;
+el('search').onkeydown=e=>{
+  if(e.key==='Enter' && !e.isComposing) links.find(a=>!a.hidden)?.click();
+  if(e.key==='Escape'){el('search').value='';filter()}
+};
+menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{expand(false);el('search').value='';filter()}));
+el('jump').onclick=()=>expand(!menu.classList.contains('open'));
+el('toggle').onclick=()=>{
+  const clean=document.body.classList.toggle('clean');
+  el('toggle').textContent=clean?'显示图中编号':'隐藏图中编号';
+  el('toggle').setAttribute('aria-pressed',String(clean));
+};
+window.addEventListener('scroll',mark,{passive:true});
+window.addEventListener('resize',mark);
+mark();
+const view=el('view');
+document.querySelectorAll('.frame').forEach(link=>link.onclick=event=>{
+  if(event.ctrlKey || event.metaKey || event.shiftKey || !view.showModal)return;
+  event.preventDefault();
+  view.classList.remove('full');
+  el('original').src=link.href;
+  el('original').alt=link.querySelector('img').alt;
+  el('description').textContent=link.parentElement.querySelector('figcaption').textContent;
+  view.showModal();
+  view.scrollTo(0,0);
+});
+el('original').onclick=()=>{view.classList.toggle('full');view.scrollTo(0,0)};
+el('close').onclick=()=>view.close();
+view.onclick=e=>{if(e.target===view)view.close()};
+let previous=[];
+window.addEventListener('beforeprint',()=>{
+  previous=Array.from(document.querySelectorAll('details:not([open])'));
+  previous.forEach(d=>d.open=true);
+});
+window.addEventListener('afterprint',()=>previous.forEach(d=>d.open=false));
+el('print').onclick=async()=>{
+  expand(false);
+  await Promise.all(Array.from(document.querySelectorAll('.frame img'),img=>{
+    img.loading='eager';
+    return img.decode().catch(()=>{});
+  }));
+  window.print();
+};
+</script>
+</body>
+</html>

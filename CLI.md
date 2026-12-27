@@ -134,6 +134,80 @@ if ($LASTEXITCODE -eq 0) { & $cli run --file task.json --session sea --job final
 
 `export` 根据扩展名选格式，支持 mp4、mov、mkv、webm、gif、png 序列目录、mp3、m4a、aac、flac、wav、ogg、opus。单帧图片用 `snapshot`，带排版的封面用 `cover`。视频常用的 `subtitles` 取值有 burn、external、embed、omit，后面三项针对 T1。`profile` 控制输出规格，`preset` 控制编码速度，videoKbps 大于 0 时优先于 crf。硬件支持用 `capabilities --probe` 实测。`quality.check` 检出的黑场、停帧和静音可能是创作选择，请结合画面复核。
 
+## MCP 与桌面联动
+
+在命令行中使用 `LumaCut-CLI.exe mcp --root E:\VideoWork` 启动 stdio 服务。工作目录须已存在，程序通过标准输入输出交换逐行 JSON-RPC。将下列配置的程序路径和工作目录改为本机实际位置。第一个示例只开放工程查询和媒体分析。
+
+```json
+{
+  "mcpServers": {
+    "lumacut": {
+      "command": "E:\\dev\\LumaCut\\dist\\LumaCut\\LumaCut-CLI.exe",
+      "args": ["mcp", "--root", "E:\\VideoWork", "--read-only", "--allow", "inspect,media.analyze,media.scenes"]
+    }
+  }
+}
+```
+
+- 客户端先发送 `initialize` 和 `notifications/initialized`，再用 `tools/list` 查看获准工具。命令 `media.scenes` 对应工具 `lumacut_media_scenes`，参数使用同名字段，可附加 `dryRun: true`。默认会话仅用于本次进程，要跨进程接续可指定 `--session`。
+- 要允许编辑，去掉 `--read-only`，按需调整 `--allow` 的逗号分隔命令。无显式名单的可写模式提供 `lumacut_run`，每项操作仍单独校验。模板队列、任意外部程序等未作为可调用工具开放。工作目录限制校验会话和工程中的显式路径。媒体容器可能引用其他文件，请仅使用可信素材。独立 CLI 直接运行时没有这一目录限制。
+- 要读取桌面窗口，打开「AI → AI 桌面联动」，给服务增加 `--channel` 和本次连接码。使用名单时同时开放 `desktop.inspect`、`desktop.apply` 和允许的子操作。连接码由服务注入，不要在工具参数里传。桌面授权允许读取已打开的工程，包括工作目录外的路径和画面。
+- `desktop.inspect` 返回 `project`、`selection`、`positionMs`、`revision` 和 `availableEdits`。`desktop.frame` 返回预览区截图，`loading` 为真时等预览就绪。`desktop.seek` 接受 `revision`、`ms` 和可选的片段 `id`。
+- `desktop.apply` 只接收支持的内存编辑，不负责写文件。`pending` 表示等待审阅，不能当作已生效。用 `desktop.status` 核对最近一次请求的 `requestId` 和状态。收到 `STALE_REVISION` 要重新读取工程。断开连接后旧连接码与待审阅请求均失效。
+
+下面示例在程序目录执行。PowerShell 7.3 或更新版本可直接传 JSON 数组。预演后去掉最后的 `--dry-run` 即可提交审阅。
+
+```powershell
+$cli = (Resolve-Path .\LumaCut-CLI.exe).Path
+$channel = Read-Host '粘贴本次连接码'
+$state = (& $cli desktop.inspect --channel $channel | ConvertFrom-Json).data
+$edits = ConvertTo-Json -InputObject @(@{ action='title.add'; text='片头'; start=0; duration=2500 }) -Compress
+& $cli desktop.apply --channel $channel --revision $state.revision --edits $edits --dry-run
+```
+
+## 先粗剪，再对比
+
+以下操作沿用同一个已打开的会话。`media.analyze` 等源文件分析命令使用素材 ID，`edit.byScenes` 等剪辑命令使用时间线片段 ID。请用 `inspect` 查询实际 ID。`media.transcript` 的字符范围用 UTF-16 左闭右开索引。没有逐字时间时，检查 `timed` 并试听候选区间。
+
+```powershell
+& $cli inspect --scope clips
+& $cli media.transcript --track T1 --glyphs true
+& $cli checkpoint --name before-cut
+& $cli edit.removeFillers --track T1 --dry-run
+& $cli edit.removeFillers --track T1
+& $cli edit.diff --checkpoint before-cut
+& $cli subtitle.proofread --track T1
+```
+
+`edit.diff` 的 `checkpoint`、`file`、`edits` 三选一。差异以片段 ID 配对，列出新增、移除、变更字段及前后时长。批任务预演也会在 `changes` 返回差异。要恢复使用 `rollback --name before-cut`。`edit.byTranscript` 支持整句 `ids` 和局部 `cuts`，`edit.applyPlan` 按时间段跨轨删除，`edit.byBeats` 按节拍分割或追加镜头。正式执行后重新读取时间线。
+
+`subtitle.translate` 使用本地 JSON 对照表逐句匹配，例如 `{"欢迎来到海南":"Welcome to Hainan"}`。通过 `--file translations.json` 或 `--table` 提供对照表。默认将原文 T1 的时间同步到译文 T2，`unmatched` 列出缺少译文或落点冲突的条目。已有完整外语字幕文件可使用 `subtitle.bilingual` 按时间对齐。`voice.speak` 需要 Windows 允许本地语音合成，仅枚举到音色不代表合成一定可用。
+
+## 模板和队列
+
+在程序目录运行以下示例。生产命令需单独调用，整张数据表内的每集独立提交。进程退出后用已有报告重试，保留已成功的集数和原报告。示例会写入新的输出目录。
+
+```powershell
+$cli = (Resolve-Path .\LumaCut-CLI.exe).Path
+$out = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ("LumaCut-" + [guid]::NewGuid()))
+$report = Join-Path $out.FullName 'series.json'
+& $cli batch.run --template .\examples\series-template.json --data .\examples\series-rows.csv --outputDir $out.FullName --report $report
+& $cli queue.list --report $report
+```
+
+同一报告可交给 `queue.pause` 或 `queue.resume`。暂停发生在当前集完成后。`queue.retry --report …` 重试未完成项，调用方还应检查返回的 `ok` 和逐行记录。`template.variables` 查看模板里的 `{{变量名}}`，`template.apply` 填充任务或工程，`template.intro` 和 `template.outro` 添加片头片尾。
+
+## 精剪和工程交换
+
+| 操作 | 命令与参数 |
+| --- | --- |
+| 多序列 | `sequence.create --name 竖版 --duplicate true` 创建副本并切入，`sequence.list` 列出所有序列，`sequence.switch --name 主序列` 返回。`sequence.insert` 在主轨剪辑点插入独立的复合副本 |
+| 精剪 | `clip.roll`、`clip.slide`、`clip.slip` 接受 `id` 和有符号的 `deltaMs`。`clip.jl` 传 `id`、`mode=J/L` 和正数 `duration`，必须有足够的源素材余量 |
+| 多机位 | 先用 `edit.syncAudio` 对齐机位。`multicam.cut` 的 `cuts` 例如 `[{"time":0,"track":"V1"},{"time":1200,"track":"V2"}]`，会重建静音成片轨并保留主机位声音 |
+| 交换 | `exchange.export --output cut.otio` 导出，`exchange.import --file cut.otio` 导入当前会话。按扩展名识别 `.edl`、`.otio` 和 `.fcpxml`，检查返回的 `warnings` 与 `project.check` |
+| 调色 | `color.grade` 接受曲线、三向色轮、HSL 和帧混合参数。`color.scopes --time 1000 --mode waveform --output scope.png` 可检查合成画面 |
+| 声音与字幕 | `voice.list` 查询 Windows 音色。`voice.dub` 可改用已有音频片段 `clips` 逐句对齐。`subtitle.speakers` 依赖按说话人分轨的录音，分不清的句子保留待定 |
+
 ## 查阅命令参数
 
 ```powershell

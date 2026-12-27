@@ -31,10 +31,10 @@ const QStringList hardware{"h264_nvenc", "h264_qsv", "h264_amf", "hevc_nvenc", "
 const QStringList audioFormats{"mp3", "m4a", "wav", "flac", "aac", "ogg", "opus"};
 const QStringList videoFormats{"mp4", "mkv", "mov", "webm", "gif", "png"};
 
-QStringList probe(const QString &encoder, int width, int height, int fps)
+QStringList probe(const QString &encoder, int width, int height, double fps)
 {
     return {"-nostdin", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i",
-            QString("color=s=%1x%2:r=%3").arg(width).arg(height).arg(fps),
+            QString("color=s=%1x%2:r=%3").arg(width).arg(height).arg(ffmpegRate(fps)),
             "-frames:v", "1", "-pix_fmt", "yuv420p", "-c:v", encoder, "-f", "null", "-"};
 }
 
@@ -68,7 +68,7 @@ void videoOptions(QStringList &args, const ExportOptions &o)
     } else {
         args << "-crf" << QString::number(o.crf);
     }
-    if (o.preview) args << "-g" << QString::number(o.fps / 2 + 1);
+    if (o.preview) args << "-g" << QString::number(int(o.fps / 2 + 1));
 }
 
 void audioOptions(QStringList &args, const QString &suffix, int kbps)
@@ -208,6 +208,7 @@ void Exporter::prepare()
     if (!o.width) o.width = project_.width;
     if (!o.height) o.height = project_.height;
     if (!o.fps) o.fps = project_.fps;
+    o.fps=normalizedFps(o.fps);
     if (!o.sequence && suffix_ == "png" && o.fps > 0 && o.startMs < duration)
         o.endMs = qMin(duration, o.startMs + qRound64(1000. / o.fps));
     if (project_.clips.isEmpty() || o.startMs < 0 || o.startMs >= o.endMs || o.endMs > duration ||
@@ -346,7 +347,7 @@ void Exporter::runNext()
         else if(o.alpha) args<<"-c:v"<<"qtrle"<<"-pix_fmt"<<"argb";
         else videoOptions(args, o);
         if (file.endsWith(".mov") || file.endsWith(".mp4")) {
-            args << "-video_track_timescale" << QString::number(o.fps * 1000);
+            args << "-video_track_timescale" << QString::number(ffmpegRate(o.fps).contains("/")?qRound(o.fps * 1001):qRound(o.fps * 1000));
             if (o.encoder.startsWith("hevc") || o.encoder == "libx265") args << "-tag:v" << "hvc1";
         }
     }
@@ -401,6 +402,11 @@ void Exporter::processFinished(int code, QProcess::ExitStatus statusCode)
     if (cancelled_) return complete(false, tr("导出已取消"));
     if (code != 0 || statusCode != QProcess::NormalExit) {
         const auto detail = QString::fromUtf8(errors_ + process_.readAllStandardError()).trimmed();
+        if (!muxing_ && !inspecting_ && !probing_ && options_.hardwareDecode && index_+1<cuts_.size()) {
+            options_.hardwareDecode=false;
+            emit status(tr("硬件解码未完成，正在使用软件解码重试当前分段…"));
+            return QTimer::singleShot(0,this,&Exporter::runNext);
+        }
         if (!muxing_ && !inspecting_ && index_ + 1 < cuts_.size() && trySoftware())
             return QTimer::singleShot(0, this, &Exporter::runNext);
         return complete(false, tr("导出失败。%1\n%2").arg(fallbackMessage_, detail));

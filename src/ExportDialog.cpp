@@ -59,7 +59,7 @@ struct Job {
 
 QJsonObject encodeOptions(const ExportOptions &o) {
     return {{"encoder",o.encoder},{"width",o.width},{"height",o.height},{"fps",o.fps},{"quality",o.crf},
-            {"videoRate",o.videoKbps},{"audioRate",o.audioKbps},{"preset",o.preset},{"fallback",o.fallback},
+            {"videoRate",o.videoKbps},{"audioRate",o.audioKbps},{"preset",o.preset},{"fallback",o.fallback},{"hardwareDecode",o.hardwareDecode},
             {"alpha",o.alpha},{"sequence",o.sequence},{"subtitles",int(o.subtitles)},{"inspect",o.inspect},
             {"start",o.startMs},{"end",o.endMs},{"title",o.title},{"artist",o.author},{"cover",o.cover}};
 }
@@ -67,10 +67,10 @@ QJsonObject encodeOptions(const ExportOptions &o) {
 ExportOptions decodeOptions(const QJsonObject &s) {
     ExportOptions o;
     o.encoder=s["encoder"].toString(); o.width=s["width"].toInt(); o.height=s["height"].toInt();
-    o.fps=s["fps"].toInt(); o.crf=s["quality"].toInt(); o.videoKbps=s["videoRate"].toInt();
+    o.fps=s["fps"].toDouble(); o.crf=s["quality"].toInt(); o.videoKbps=s["videoRate"].toInt();
     o.audioKbps=s["audioRate"].toInt(); o.preset=s["preset"].toString();
     if(!QStringList{"ultrafast","veryfast","medium","slow"}.contains(o.preset)) o.preset="veryfast";
-    o.fallback=s["fallback"].toBool(); o.alpha=s["alpha"].toBool(); o.sequence=s["sequence"].toBool();
+    o.hardwareDecode=s["hardwareDecode"].toBool(); o.fallback=s["fallback"].toBool(); o.alpha=s["alpha"].toBool(); o.sequence=s["sequence"].toBool();
     o.subtitles=ExportOptions::SubtitleMode(qBound(0,s["subtitles"].toInt(),3));
     o.inspect=s["inspect"].toBool(); o.startMs=s["start"].toInteger(); o.endMs=s["end"].toInteger();
     o.title=s["title"].toString(); o.author=s["artist"].toString(); o.cover=s["cover"].toString();
@@ -144,6 +144,8 @@ public:
         fallback = new QCheckBox("硬件编码失败后用 CPU 重试");
         fallback->setChecked(true);
         form->addRow("", fallback);
+        hardwareDecode=new QCheckBox("优先使用硬件解码视频，失败时重试软件解码");
+        form->addRow("",hardwareDecode);
         auto *resolution = new QHBoxLayout;
         widthBox = number(2, 8192, source.width, 2);
         heightBox = number(2, 8192, source.height, 2);
@@ -154,7 +156,11 @@ public:
         resolution->addWidget(times);
         resolution->addWidget(heightBox);
         form->addRow("分辨率", resolution);
-        fps = number(1, 120, source.fps);
+        fps = new QDoubleSpinBox;
+        fps->setDecimals(3);
+        fps->setRange(1,120);
+        fps->setValue(source.fps);
+        fps->setToolTip("23.976、29.970、59.940 和 119.880 自动使用精确的 NTSC 分数帧率");
         fps->setSuffix(" fps");
         form->addRow("帧率", fps);
         speed = new QComboBox;
@@ -379,7 +385,7 @@ public:
                 widthBox->setValue(o.width); heightBox->setValue(o.height);fps->setValue(o.fps);
             }
             if(encoder->findData(o.encoder)>=0) encoder->setCurrentIndex(encoder->findData(o.encoder));
-            fallback->setChecked(o.fallback);quality->setValue(o.crf);videoRate->setValue(o.videoKbps);
+            hardwareDecode->setChecked(o.hardwareDecode);fallback->setChecked(o.fallback);quality->setValue(o.crf);videoRate->setValue(o.videoKbps);
             audioRate->setValue(o.audioKbps);speed->setCurrentIndex(speed->findData(o.preset));
             subMode->setCurrentIndex(int(o.subtitles));inspect->setChecked(o.inspect);
             updateControls();
@@ -398,9 +404,9 @@ public:
             }
             updateControls();
         });
-        for (auto *box : {widthBox,heightBox,fps,videoRate,audioRate,quality})
+        for (auto *box : {widthBox,heightBox,videoRate,audioRate,quality})
             connect(box, &QSpinBox::valueChanged, this, [this]{ updateControls(); });
-        for (auto *box : {first,last})
+        for (auto *box : {first,last,fps})
             connect(box, &QDoubleSpinBox::valueChanged, this, [this]{ updateControls(); });
         connect(add, &QPushButton::clicked, this, [this]{ appendCurrent(); });
         connect(extra, &QPushButton::clicked, this, [this]{ appendProjects(); });
@@ -476,9 +482,9 @@ private:
     const Project source;
     const QString ffmpeg;
     QComboBox *profiles, *format, *encoder, *speed, *range;
-    QSpinBox *widthBox, *heightBox, *fps, *videoRate, *audioRate, *quality;
-    QDoubleSpinBox *first, *last;
-    QCheckBox *fallback, *alpha, *inspect, *shutdown;
+    QSpinBox *widthBox, *heightBox, *videoRate, *audioRate, *quality;
+    QDoubleSpinBox *first, *last, *fps;
+    QCheckBox *hardwareDecode, *fallback, *alpha, *inspect, *shutdown;
     QComboBox *subMode;
     QLineEdit *title,*artist,*cover;
     QPushButton *retry,*pause,*background;
@@ -560,6 +566,7 @@ private:
         o.audioKbps = audioRate->value();
         o.preset = speed->currentData().toString();
         o.fallback = fallback->isChecked();
+        o.hardwareDecode=hardwareDecode->isChecked();
         o.alpha=(suffix()=="mov" || suffix()=="png") && alpha->isChecked();
         o.sequence=suffix()=="png";
         o.inspect=inspect->isChecked() && !o.sequence;
@@ -581,8 +588,10 @@ private:
         title->setEnabled(!o.sequence && ext!="gif"); artist->setEnabled(title->isEnabled());
         shutdown->setEnabled(!running);
         pause->setEnabled(running && !stopRequested);background->setEnabled(running && backgroundAllowed);
+        hardwareDecode->setEnabled(video);
         fallback->setEnabled(encode && o.encoder.contains('_'));
-        for (auto *box : {widthBox,heightBox,fps}) box->setEnabled(video);
+        fps->setEnabled(video);
+        for (auto *box : {widthBox,heightBox}) box->setEnabled(video);
         quality->setEnabled(encode && !o.videoKbps);
         videoRate->setEnabled(encode);
         speed->setEnabled(encode);

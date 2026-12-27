@@ -5,13 +5,23 @@
 #include <QTemporaryDir>
 #include <memory>
 
+inline double normalizedFps(double fps) {
+    for(int n:{24000,30000,60000,120000}) if(qAbs(fps-n/1001.)<0.00051) return n/1001.;
+    return fps;
+}
+inline QString ffmpegRate(double fps) {
+    for(int n:{24000,30000,60000,120000}) if(qAbs(fps-n/1001.)<0.00051) return QString::number(n)+"/1001";
+    return QString::number(fps,'g',12);
+}
 struct ExportOptions {
     QString encoder = "libx264";
-    int width = 0, height = 0, fps = 0;    // 0 inherits the project setting
+    int width = 0, height = 0;
+    double fps = 0;    // 0 inherits the project setting
     int videoKbps = 0, audioKbps = 192, crf = 18; // 0 video bitrate selects quality mode
     QString preset = "veryfast";
     qint64 startMs = 0, endMs = 0;         // exclusive end, 0 means project end
     bool fallback = true, preview = false;
+    bool hardwareDecode = false;
     bool alpha = false, sequence = false, inspect = false;
     QString title{}, author{}, cover{};
     enum SubtitleMode { Burn, External, Embed, Omit } subtitles = Burn;

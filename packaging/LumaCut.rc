@@ -1,8 +1,8 @@
 #include <windows.h>
 1 ICON "LumaCut.ico"
 1 VERSIONINFO
-FILEVERSION 2,1,0,0
-PRODUCTVERSION 2,1,0,0
+FILEVERSION 2,2,0,0
+PRODUCTVERSION 2,2,0,0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
 BEGIN
@@ -11,9 +11,9 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "FileDescription", "LumaCut Desktop Editor\0"
-            VALUE "FileVersion", "2.1.0\0"
+            VALUE "FileVersion", "2.2.0\0"
             VALUE "ProductName", "LumaCut\0"
-            VALUE "ProductVersion", "2.1.0\0"
+            VALUE "ProductVersion", "2.2.0\0"
             VALUE "OriginalFilename", "LumaCut.exe\0"
         END
     END

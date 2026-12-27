@@ -1,0 +1,12 @@
+{
+  "project": { "name": "{{episode}} {{title}}", "width": 640, "height": 360, "fps": 25, "background": "{{background}}" },
+  "actions": [
+    { "action": "title.add", "text": "{{title}}", "duration": "{{duration}}" },
+    { "action": "subtitle.add", "text": "{{body}}", "duration": "{{duration}}" },
+    { "action": "project.save", "file": "{{episode}}.lcproj" },
+    { "action": "subtitle.export", "output": "{{episode}}.srt" },
+    { "action": "cover", "time": 0, "title": "第 {{episode}} 集", "y": 0.22, "output": "{{episode}}.jpg" },
+    { "action": "export", "output": "{{episode}}-landscape.mp4", "preset": "ultrafast" },
+    { "action": "export", "output": "{{episode}}-portrait.mp4", "width": 360, "height": 640, "preset": "ultrafast" }
+  ]
+}

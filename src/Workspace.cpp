@@ -6,6 +6,13 @@
 #include "Capture.h"
 #include "SubtitleTools.h"
 #include "AVTools.h"
+#include "LiveBridge.h"
+#include "PaperEdit.h"
+void installVoiceTools(Editor *,QMenu *);
+void installSeriesTools(Editor *,QMenu *);
+#include "ProStudio.h"
+void installInsights(Editor *,QMenu *);
+void installGrading(Editor *,QMenu *);
 #include <QLockFile>
 #include <QSettings>
 #include <QColorDialog>
@@ -264,9 +271,20 @@ QWidget *Editor::makeHeader() {
     installAVTools(this,mixMenu);
     mix->setMenu(mixMenu);
     row->addWidget(mix);
+    auto *ai=button(Symbol::Plus,"AI","文稿剪辑、批量制作和本地 AI 协作");
+    auto *aiMenu=new QMenu(ai);
+    installInsights(this,aiMenu);
+    installPaperEdit(this,aiMenu);
+    installVoiceTools(this,aiMenu);
+    installSeriesTools(this,aiMenu);
+    installLiveBridge(this,aiMenu);
+    ai->setMenu(aiMenu);
+    row->addWidget(ai);
     auto *studio=button(Symbol::Folder,"工具","素材、模板、缓存、设置与帮助");
     auto *studioMenu=new QMenu(studio);
     installStudioMenu(studioMenu);
+    installProStudio(this,studioMenu);
+    installGrading(this,studioMenu);
     studio->setMenu(studioMenu);
     row->addWidget(studio);
     name = label({}, "heading");

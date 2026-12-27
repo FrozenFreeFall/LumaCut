@@ -1,4 +1,5 @@
 #include "Storage.h"
+#include "LiveBridge.h"
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -123,7 +124,8 @@ QJsonObject execute(const Registry &r,QJsonObject request,QString session,bool d
             if (dry && action=="cancel") fail("INVALID_ACTION","预演不能取消运行中的任务");
             return job.query(action=="cancel");
         }
-        if (action=="help" || action=="schema" || action=="capabilities" || action=="version")
+        if (action.startsWith("desktop.") || action=="help" || action=="schema" || action=="capabilities" || action=="version" ||
+            action=="queue.list" || action=="queue.pause" || action=="queue.resume")
             return r.get(action).handler(ctx,request);
     }
     QJsonArray actions;
@@ -149,6 +151,7 @@ QJsonObject execute(const Registry &r,QJsonObject request,QString session,bool d
         const auto key=a["action"].toString();
         try {
             r.validate(a);
+            if (batch && standalone(key)) fail("INVALID_ACTION","请在批任务之外单独运行 "+key);
             if (!r.get(key).handler) fail("INVALID_ACTION","传输与任务控制命令不能作为剪辑操作 "+key);
         } catch (Error &error) {error.index=i;error.action=key;throw;}
     }
@@ -167,8 +170,11 @@ QJsonObject execute(const Registry &r,QJsonObject request,QString session,bool d
     ctx.planned=[&](QString file){return outputs.planned(file);};
     ctx.cancelled=[&](){return job.cancelled();};
     Session state(dir,ctx,outputs);
+    checkWorkspace(ctx.p);
     if (!dry && (batch || (action!="inspect" && action!="history"))) job.start(int(actions.size()));
     QJsonArray results;
+    Project baseline;
+    QJsonObject changes;
     int index=-1;
     QString key;
     try {
@@ -177,6 +183,7 @@ QJsonObject execute(const Registry &r,QJsonObject request,QString session,bool d
             state.before(key,true);
             r.get(key).handler(ctx,init);
         }
+        if(batch && dry) baseline=ctx.p;
         for (index=0;index<actions.size();++index) {
             const auto a=actions[index].toObject();
             key=a["action"].toString();
@@ -186,11 +193,13 @@ QJsonObject execute(const Registry &r,QJsonObject request,QString session,bool d
             if (job.cancelled()) fail("CANCELLED","任务已取消");
             state.before(key,command.mutates);
             auto result=command.handler(ctx,a);
+            if (command.mutates) checkWorkspace(ctx.p);
             results.append(QJsonObject{{"action",key},{"data",result}});
         }
         if (job.cancelled()) fail("CANCELLED","任务已取消");
         if (dry) {
             QString error;
+            if(batch) changes=projectDiff(baseline,ctx.p);
             if (ctx.p.serialize("validate.lcproj",error).isEmpty()) fail("INVALID_PROJECT",error);
         }
         outputs.publish([&]{state.commit();});
@@ -201,6 +210,8 @@ QJsonObject execute(const Registry &r,QJsonObject request,QString session,bool d
         throw;
     }
     if (!batch) return results.first().toObject()["data"].toObject();
-    return {{"results",results},{"count",results.size()},{"durationMs",ctx.p.duration()},{"dryRun",dry}};
+    QJsonObject response{{"results",results},{"count",results.size()},{"durationMs",ctx.p.duration()},{"dryRun",dry}};
+    if(dry) response["changes"]=changes;
+    return response;
 }
 }

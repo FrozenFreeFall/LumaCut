@@ -1,4 +1,5 @@
 #include "Storage.h"
+#include "LiveBridge.h"
 #include <QCryptographicHash>
 #include <QRegularExpression>
 #include <QSet>
@@ -35,6 +36,7 @@ QString Outputs::input(const QString &file) const {
     return it==entries.cend()?absolute(file):it->staged;
 }
 QString Outputs::reserve(const QString &file,QString revision) {
+    workspacePath(file);
     const auto path=absolute(file);
     const QFileInfo info(path);
     if (planned(path)) fail("DUPLICATE_OUTPUT","同一请求中输出路径重复 "+path);
@@ -168,6 +170,21 @@ QJsonObject Session::control(const QJsonObject &a) {
             ctx.file=file;ctx.revision=hash(data);
         }
         return {{"file",file},{"revision",hash(data)},{"bytes",data.size()}};
+    }
+    if (action=="edit.diff") {
+        const auto baseline=a["checkpoint"].toString();
+        if(!points.contains(baseline)) fail("UNKNOWN_CHECKPOINT","找不到还原点 "+baseline);
+        auto original=ctx;
+        try {
+            restore(points.value(baseline).toObject());
+            checkWorkspace(ctx.p);
+            auto diff=projectDiff(ctx.p,original.p);
+            ctx=std::move(original);
+            return diff;
+        } catch(...) {
+            ctx=std::move(original);
+            throw;
+        }
     }
     if (action=="checkpoint") {
         if (points.contains(name)) fail("CHECKPOINT_EXISTS","还原点已存在 "+name);

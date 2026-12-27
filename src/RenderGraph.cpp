@@ -1,5 +1,6 @@
 #include "RenderGraph.h"
 #include "CaptionLayout.h"
+#include "GradingKernel.h"
 
 #include <QDir>
 #include <QFile>
@@ -200,7 +201,7 @@ struct Graph {
         const QImage bitmap = captionImage(clip, {o.width, o.height});
         if (bitmap.isNull() || !bitmap.save(folder.filePath(name)))
             error = "无法写入字幕图层，请检查文本和磁盘空间。";
-        return input(name, {"-framerate", n(o.fps)}) + "V:0]";
+        return input(name, {"-framerate", ffmpegRate(o.fps)}) + "V:0]";
     }
     QString highlight(const QString &base, const Clip &clip, const QString &timing, qint64 local)
     {
@@ -261,7 +262,7 @@ struct Graph {
             error = "无法保存字幕高亮图层。";
             return base;
         }
-        const QString map = input(name, {"-framerate", n(o.fps)}) + "V:0]";
+        const QString map = input(name, {"-framerate", ffmpegRate(o.fps)}) + "V:0]";
         const int h = qMax(1, qRound(order.height() * fm.lineSpacing()));
         const QString fit = h < o.height ? "pad=" + n(o.width) + ":" + n(o.height) + ":0:(oh-ih)/2"
                                           : "crop=" + n(o.width) + ":" + n(o.height) + ":0:(ih-oh)/2";
@@ -319,8 +320,8 @@ struct Graph {
         }
         const auto file="stamp"+n(inputs)+".png";
         if(!stamp.save(folder.filePath(file))) { error="无法创建跟踪蒙版。";return source; }
-        const auto stampStream=input(file,{"-framerate",n(o.fps)})+"V:0]";
-        const auto bg=filter("","color=black:s=768x432:r="+n(o.fps)+",trim=end_frame="+n(count));
+        const auto stampStream=input(file,{"-framerate",ffmpegRate(o.fps)})+"V:0]";
+        const auto bg=filter("","color=black:s=768x432:r="+ffmpegRate(o.fps)+",trim=end_frame="+n(count));
         const auto mask=filter(bg+stampStream,"overlay=x='W*"+x+"-w/2':y='H*"+y+"-h/2':format=rgb:eval=frame");
         const auto ref=label(),a=label(),b=label();
         lines<<filter(source,"format=gbrap")+"split=3"+ref+a+b;
@@ -343,6 +344,8 @@ struct Graph {
             fx << "colorbalance=rm=" + n(c.temperature) + ":bm=" + n(-c.temperature);
         if (c.hue) fx << "hue=h=" + n(c.hue);
         if (c.exposure) fx << "exposure=exposure=" + n(c.exposure);
+        const int temporal=c.fx.value("motionBlur").toInt();
+        if (temporal>=2 && temporal<=16) fx << "tmix=frames="+n(temporal);
         if (c.blur > 0) fx << "gblur=sigma=" + n(c.blur);
         if (c.sharpen > 0) fx << "unsharp=5:5:" + n(c.sharpen);
         if (c.vignette > 0) fx << "vignette=angle=" + n(qMin(1., c.vignette) * 1.5707963267948966);
@@ -372,6 +375,17 @@ struct Graph {
             const QString lut = filter(after, "lut3d=file=" + file);
             out = filter(before + lut, "blend=all_expr='A*(1-" + n(c.lutStrength) + ")+B*" + n(c.lutStrength) + "'");
         }
+        if (c.fx.contains("grade")) {
+            grading::Grade grade;
+            const auto data=QJsonObject::fromVariantMap(c.fx.value("grade").toMap());
+            const auto invalid=grade.read(data);
+            if (!invalid.isEmpty()) error=invalid;
+            else if (!data.isEmpty() && grade.strength>0) {
+                const QString file="grade"+n(labels)+".cube";
+                if (!grade.writeLut(folder.filePath(file))) error="无法写入临时调色 LUT";
+                else out=filter(out,"lut3d=file="+file+":interp=tetrahedral");
+            }
+        }
         return out;
     }
 
@@ -380,7 +394,7 @@ struct Graph {
     void overlay(const QString &source, qint64 start, qint64 stop,
                  const QString &x = "0", const QString &y = "0",const QString &blend={})
     {
-        const auto timed = filter(source, "settb=1/" + n(o.fps) + ",setpts=PTS+" + n(start));
+        const auto timed = filter(source, "settb=1/(" + ffmpegRate(o.fps) + "),setpts=PTS+" + n(start));
         const QString visible = "between(t," + n((start - .25) / o.fps) + "," + n((stop - .25) / o.fps) + ")";
         const QString params="overlay=x='(W-w)/2+W*(" + x + ")':y='(H-h)/2+H*(" + y +
             ")':eval=frame:eof_action=repeat:enable='" + visible + "'";
@@ -427,7 +441,7 @@ struct Graph {
         pen.end();
         const auto path="shape"+n(inputs)+".png";
         if(!map.save(folder.filePath(path))) { error="无法写入蒙版。"; return src; }
-        const auto mask=input(path,{"-framerate",n(o.fps)})+"V:0]";
+        const auto mask=input(path,{"-framerate",ffmpegRate(o.fps)})+"V:0]";
         const auto copy=label(),alpha=label();
         lines << filter(src,"format=rgba")+"split"+copy+alpha;
         const auto size=label(),original=label();
@@ -452,8 +466,8 @@ struct Graph {
         chain += "settb=AVTB,setpts=(PTS-STARTPTS)/" + n(c.speed) +
                  ",tpad=stop_mode=clone:stop_duration=" + n(1. + double(count) / o.fps);
         if(c.fx.value("optical").toBool() && !c.isImage() && !c.isText() && !c.freeze && count>3)
-            chain+=",minterpolate=fps="+n(o.fps)+":mi_mode=mci:mc_mode=aobmc:me_mode=bidir";
-        chain+=",fps=" + n(o.fps) + ":start_time=0,trim=end_frame=" + n(count);
+            chain+=",minterpolate=fps="+ffmpegRate(o.fps)+":mi_mode=mci:mc_mode=aobmc:me_mode=bidir";
+        chain+=",fps=" + ffmpegRate(o.fps) + ":start_time=0,trim=end_frame=" + n(count);
         if (hold) chain += ",tpad=stop_mode=clone:stop=" + n(hold);
         if (c.isText() && (c.highlight||c.animation=="typewriter")) {
             src = highlight(src, c, chain, local);
@@ -595,7 +609,7 @@ bool buildRenderGraph(const Project &project, const ExportOptions &o, qint64 fir
     const auto samples = stopSample - baseSample;
     if (video)
         g.canvas = g.filter("", QString("color=c=%1:s=%2x%3:r=%4,trim=end_frame=%5")
-                            .arg(o.alpha?"black@0":rgb(project.background)).arg(o.width).arg(o.height).arg(o.fps).arg(size)
+                            .arg(o.alpha?"black@0":rgb(project.background)).arg(o.width).arg(o.height).arg(ffmpegRate(o.fps)).arg(size)
                             +(o.alpha?",format=rgba":""));
     const auto timeline = spans(project);
     const bool solo=std::any_of(project.tracks.cbegin(),project.tracks.cend(),[](const Track &t){return t.fx.value("solo").toBool();});
@@ -623,8 +637,9 @@ bool buildRenderGraph(const Project &project, const ExportOptions &o, qint64 fir
             src = g.image(c);
         } else {
             QStringList options;
+            if (draw && c.media.kind==MediaKind::Video && o.hardwareDecode) options<<"-hwaccel"<<"auto";
             if (c.isImage()) {
-                options << "-framerate" << n(o.fps);
+                options << "-framerate" << ffmpegRate(o.fps);
             } else {
                 const auto at = qRound64(local * c.speed);
                 const auto last = qMin(span.end, windowStop) - span.start;

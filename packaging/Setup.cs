@@ -11,13 +11,13 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
 [assembly: AssemblyProduct("LumaCut")]
 [assembly: AssemblyCompany("八位一组软件开发工作室")]
 
 internal static class Setup {
     const string Name = "LumaCut 轻剪";
-    const string Version = "2.1.0";
+    const string Version = "2.2.0";
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\LumaCut";
     const string Classes = @"Software\Classes\";
     const string Prog = "LumaCut.Project";

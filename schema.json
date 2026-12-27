@@ -144,6 +144,133 @@
         },
         {
           "additionalProperties": false,
+          "description": "测量时间线片段所选源音流的综合响度 LUFS、真峰值 dBTP、响度范围 LU，不含轨道混音。",
+          "properties": {
+            "action": {
+              "const": "audio.measure"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "audio.measure",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "将片段源音流处理为 48 kHz 24-bit WAV。enhance 人声增强，denoise 降噪，normalize 双遍响度标准化（默认 -16 LUFS，-1.5 dBTP）。",
+          "properties": {
+            "action": {
+              "const": "audio.process"
+            },
+            "denoise": {
+              "type": "boolean"
+            },
+            "enhance": {
+              "type": "boolean"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "lufs": {
+              "maximum": -5,
+              "minimum": -70,
+              "type": "number"
+            },
+            "normalize": {
+              "type": "boolean"
+            },
+            "output": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "peak": {
+              "maximum": 0,
+              "minimum": -9,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action",
+            "id",
+            "output"
+          ],
+          "title": "audio.process",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "对双声道源音流做中侧分离。center 取两声道平均（常包含人声），side 取差分（抑制中置）。输出单声道 WAV，无法独立识别人声。",
+          "properties": {
+            "action": {
+              "const": "audio.separate"
+            },
+            "channel": {
+              "enum": [
+                "center",
+                "side"
+              ],
+              "type": "string"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "output": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id",
+            "output"
+          ],
+          "title": "audio.separate",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "按 JSON 模板与 CSV、JSON 或 XLSX 数据表制作系列。逐集提交，报告 ok=false 表示存在失败，预演不写文件。",
+          "properties": {
+            "action": {
+              "const": "batch.run"
+            },
+            "data": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "outputDir": {
+              "type": "string"
+            },
+            "report": {
+              "type": "string"
+            },
+            "template": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "data",
+            "template"
+          ],
+          "title": "batch.run",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
           "description": "请求停止同一会话指定的任务。",
           "properties": {
             "action": {
@@ -887,6 +1014,46 @@
         },
         {
           "additionalProperties": false,
+          "description": "分离原声，J 向前扩展或 L 向后扩展，需有源素材余量。",
+          "properties": {
+            "action": {
+              "const": "clip.jl"
+            },
+            "duration": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "mode": {
+              "enum": [
+                "J",
+                "L"
+              ],
+              "type": "string"
+            },
+            "newId": {
+              "type": "string"
+            },
+            "track": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "duration",
+            "id",
+            "mode"
+          ],
+          "title": "clip.jl",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
           "description": "按片段 ID 数组建立关联，移动和分割时跟随",
           "properties": {
             "action": {
@@ -1012,6 +1179,84 @@
             "id"
           ],
           "title": "clip.reverse",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "滚动修剪此片段与右侧片段的剪辑点，正值向右。",
+          "properties": {
+            "action": {
+              "const": "clip.roll"
+            },
+            "deltaMs": {
+              "maximum": 604800000,
+              "minimum": -604800000,
+              "type": "integer"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "deltaMs",
+            "id"
+          ],
+          "title": "clip.roll",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "滑动中间片段，两侧相邻片段自动修剪。",
+          "properties": {
+            "action": {
+              "const": "clip.slide"
+            },
+            "deltaMs": {
+              "maximum": 604800000,
+              "minimum": -604800000,
+              "type": "integer"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "deltaMs",
+            "id"
+          ],
+          "title": "clip.slide",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "滑移源入点和出点，保持位置、时长与关键帧。",
+          "properties": {
+            "action": {
+              "const": "clip.slip"
+            },
+            "deltaMs": {
+              "maximum": 604800000,
+              "minimum": -604800000,
+              "type": "integer"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "deltaMs",
+            "id"
+          ],
+          "title": "clip.slip",
           "type": "object",
           "x-mutates": true
         },
@@ -1669,6 +1914,94 @@
         },
         {
           "additionalProperties": false,
+          "description": "按片段 id 增量调色。master/red/green/blue 为 [[0,0],[1,1]] 格式，shadows/midtones/highlights 为 ±1 的 RGB 三元组。hsl 为含 center、width、hue、saturation、lightness 的对象数组。空数组移除此项，reset 清除本命令的调色，motionBlur 为混合帧数。",
+          "properties": {
+            "action": {
+              "const": "color.grade"
+            },
+            "blue": {
+              "type": "array"
+            },
+            "green": {
+              "type": "array"
+            },
+            "highlights": {
+              "type": "array"
+            },
+            "hsl": {
+              "type": "array"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "master": {
+              "type": "array"
+            },
+            "midtones": {
+              "type": "array"
+            },
+            "motionBlur": {
+              "maximum": 16,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "red": {
+              "type": "array"
+            },
+            "reset": {
+              "type": "boolean"
+            },
+            "shadows": {
+              "type": "array"
+            },
+            "strength": {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "color.grade",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "从已合成的时间线渲染指定毫秒的采样画面，返回亮度统计，可将 Rec.709 亮度波形、RGB 直方图或矢量图写入 PNG。",
+          "properties": {
+            "action": {
+              "const": "color.scopes"
+            },
+            "mode": {
+              "enum": [
+                "waveform",
+                "histogram",
+                "vectorscope"
+              ],
+              "type": "string"
+            },
+            "output": {
+              "type": "string"
+            },
+            "time": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "color.scopes",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
           "description": "截图并排版封面标题。标题中心 x、y 默认 0.5，字号按像素，color 使用 #RRGGBB，默认有半透明底色。",
           "properties": {
             "action": {
@@ -1734,6 +2067,155 @@
         },
         {
           "additionalProperties": false,
+          "description": "按版本提交一组可撤销的时间线操作，默认由用户审阅后生效。",
+          "properties": {
+            "action": {
+              "const": "desktop.apply"
+            },
+            "channel": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "edits": {
+              "type": "array"
+            },
+            "revision": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "channel",
+            "edits",
+            "revision"
+          ],
+          "title": "desktop.apply",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "获取桌面预览区当前显示的 PNG 截图，可能仍在加载。",
+          "properties": {
+            "action": {
+              "const": "desktop.frame"
+            },
+            "channel": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "channel"
+          ],
+          "title": "desktop.frame",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "读取已连接窗口、选择、播放头和版本，支持时间线分页。",
+          "properties": {
+            "action": {
+              "const": "desktop.inspect"
+            },
+            "channel": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "limit": {
+              "maximum": 100000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "offset": {
+              "maximum": 10000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "scope": {
+              "enum": [
+                "all",
+                "summary",
+                "tracks",
+                "media",
+                "clips"
+              ],
+              "type": "string"
+            },
+            "track": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "channel"
+          ],
+          "title": "desktop.inspect",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "移动播放头，可同时选择片段。",
+          "properties": {
+            "action": {
+              "const": "desktop.seek"
+            },
+            "channel": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "ms": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "revision": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "channel",
+            "ms",
+            "revision"
+          ],
+          "title": "desktop.seek",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "查看当前桌面版本和最近一次编辑请求状态。",
+          "properties": {
+            "action": {
+              "const": "desktop.status"
+            },
+            "channel": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "channel"
+          ],
+          "title": "desktop.status",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
           "description": "预演 JSON 任务，等同 validate。",
           "properties": {
             "action": {
@@ -1751,6 +2233,340 @@
           "title": "dry-run",
           "type": "object",
           "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "按原始时间线 ranges 数组跨轨波纹删除，元素含 start 和 end，单位毫秒，重叠合并。可直接使用文稿候选区间。",
+          "properties": {
+            "action": {
+              "const": "edit.applyPlan"
+            },
+            "ranges": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "action",
+            "ranges"
+          ],
+          "title": "edit.applyPlan",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按 id 检测的节拍或 beats 毫秒数组切分 V1。传 media 素材 ID 数组时按节拍间隔追加镜头。minMs 默认为 250。",
+          "properties": {
+            "action": {
+              "const": "edit.byBeats"
+            },
+            "beats": {
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "media": {
+              "type": "array"
+            },
+            "minMs": {
+              "maximum": 60000,
+              "minimum": 40,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "edit.byBeats",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按镜头分割指定片段及关联片段，或 mode=markers 仅添加时间线标记。idPrefix 给第二段起的片段编号。",
+          "properties": {
+            "action": {
+              "const": "edit.byScenes"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "idPrefix": {
+              "type": "string"
+            },
+            "minSceneMs": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "mode": {
+              "enum": [
+                "split",
+                "markers"
+              ],
+              "type": "string"
+            },
+            "threshold": {
+              "maximum": 100,
+              "minimum": 0.01,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "edit.byScenes",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按字幕删减音视频。默认 T1。整句传 ids 数组，局部传 cuts 数组，每项含 id 及 from/to（UTF-16 左闭右开，text 可核对原文）或 keep 保留原文子序列。",
+          "properties": {
+            "action": {
+              "const": "edit.byTranscript"
+            },
+            "cuts": {
+              "type": "array"
+            },
+            "ids": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "track": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "edit.byTranscript",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "比较 file 或 checkpoint 基线与当前工程，或在内存中试算 edits 的影响。",
+          "properties": {
+            "action": {
+              "const": "edit.diff"
+            },
+            "checkpoint": {
+              "type": "string"
+            },
+            "edits": {
+              "type": "array"
+            },
+            "file": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "edit.diff",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "切换画布并重构 id 或 ids 指定的画面，默认 V1 全部。fill 居中填满，fit 完整显示，blur 模糊背景，detail 按局部对比度构图，follow 最多 64 个采样点动态构图，默认 800 毫秒间隔。",
+          "properties": {
+            "action": {
+              "const": "edit.reframe"
+            },
+            "height": {
+              "maximum": 4096,
+              "minimum": 64,
+              "type": "integer"
+            },
+            "id": {
+              "type": "string"
+            },
+            "ids": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "intervalMs": {
+              "maximum": 60000,
+              "minimum": 100,
+              "type": "integer"
+            },
+            "mode": {
+              "enum": [
+                "fill",
+                "fit",
+                "blur",
+                "detail",
+                "follow"
+              ],
+              "type": "string"
+            },
+            "profile": {
+              "enum": [
+                "portrait",
+                "landscape",
+                "square",
+                "threeFour",
+                "project"
+              ],
+              "type": "string"
+            },
+            "width": {
+              "maximum": 4096,
+              "minimum": 64,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "edit.reframe",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "删除单独成词的口头禅及其后标点。默认 T1，可自定义 words 数组，asrOnly=true 只处理识别字幕。",
+          "properties": {
+            "action": {
+              "const": "edit.removeFillers"
+            },
+            "asrOnly": {
+              "type": "boolean"
+            },
+            "track": {
+              "type": "string"
+            },
+            "words": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "edit.removeFillers",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "压缩所选片段的静音区间，主轨和参与波纹的未锁轨道同步剪辑。先用 media.silence 检查候选。",
+          "properties": {
+            "action": {
+              "const": "edit.removeSilence"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minMs": {
+              "maximum": 60000,
+              "minimum": 60,
+              "type": "integer"
+            },
+            "paddingMs": {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "thresholdDb": {
+              "maximum": -6,
+              "minimum": -90,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "edit.removeSilence",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "波形匹配 reference 和 target 片段，移动副轨 target。前 120 秒，偏移 ±30 秒，confidence 阈值默认 0.4。",
+          "properties": {
+            "action": {
+              "const": "edit.syncAudio"
+            },
+            "confidence": {
+              "maximum": 1,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            "reference": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "target": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "reference",
+            "target"
+          ],
+          "title": "edit.syncAudio",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "导出剪辑点与本地素材引用。EDL / FCPXML 输出主轨直切，OTIO 另含音视频多轨。请检查 warnings。",
+          "properties": {
+            "action": {
+              "const": "exchange.export"
+            },
+            "output": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "output"
+          ],
+          "title": "exchange.export",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "将 .edl、.fcpxml 或 .otio 直切时间线导入为新工程；fps 为缺省帧率，离线素材和不支持的效果会提示。",
+          "properties": {
+            "action": {
+              "const": "exchange.import"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "fps": {
+              "maximum": 60,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "file"
+          ],
+          "title": "exchange.import",
+          "type": "object",
+          "x-mutates": true
         },
         {
           "additionalProperties": false,
@@ -1826,7 +2642,10 @@
             "fps": {
               "maximum": 120,
               "minimum": 1,
-              "type": "integer"
+              "type": "number"
+            },
+            "hardwareDecode": {
+              "type": "boolean"
             },
             "height": {
               "maximum": 8192,
@@ -2121,6 +2940,317 @@
         },
         {
           "additionalProperties": false,
+          "description": "启动 MCP stdio 服务，--root 指定工作区，--allow 可限定命令，--read-only 限制为查询。",
+          "properties": {
+            "action": {
+              "const": "mcp"
+            },
+            "allow": {
+              "type": "string"
+            },
+            "channel": {
+              "type": "string"
+            },
+            "readOnly": {
+              "type": "boolean"
+            },
+            "root": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "mcp",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "id 或 file，读取媒体编码、帧率、音频、内置章节等。视频默认分析镜头，scenes=false 可跳过。",
+          "oneOf": [
+            {
+              "required": [
+                "id"
+              ]
+            },
+            {
+              "required": [
+                "file"
+              ]
+            }
+          ],
+          "properties": {
+            "action": {
+              "const": "media.analyze"
+            },
+            "end": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "file": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "minSceneMs": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "scenes": {
+              "type": "boolean"
+            },
+            "start": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "threshold": {
+              "maximum": 100,
+              "minimum": 0.01,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "media.analyze",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "提取片段中能量突增的时间线位置，单位毫秒。",
+          "properties": {
+            "action": {
+              "const": "media.beats"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "media.beats",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "id 或 file，采样检测模糊区间。默认每秒 4 帧、边缘宽度阈值 8、至少 300 毫秒。无边缘帧记入 unscored，结果需复核。",
+          "oneOf": [
+            {
+              "required": [
+                "id"
+              ]
+            },
+            {
+              "required": [
+                "file"
+              ]
+            }
+          ],
+          "properties": {
+            "action": {
+              "const": "media.blurDetect"
+            },
+            "end": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "file": {
+              "type": "string"
+            },
+            "fps": {
+              "maximum": 30,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "id": {
+              "type": "string"
+            },
+            "minDurationMs": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "start": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "threshold": {
+              "maximum": 1000,
+              "minimum": 0.01,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "media.blurDetect",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "优先读取内置章节，缺失时按镜头分章，默认间隔至少 30 秒。ocr=true 从章首画面读取标题，最多 32 章。",
+          "oneOf": [
+            {
+              "required": [
+                "id"
+              ]
+            },
+            {
+              "required": [
+                "file"
+              ]
+            }
+          ],
+          "properties": {
+            "action": {
+              "const": "media.chapters"
+            },
+            "end": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "file": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "minDurationMs": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "mode": {
+              "enum": [
+                "auto",
+                "embedded",
+                "scene"
+              ],
+              "type": "string"
+            },
+            "ocr": {
+              "type": "boolean"
+            },
+            "start": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "threshold": {
+              "maximum": 100,
+              "minimum": 0.01,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "media.chapters",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "id 或 file，生成带原片时间码的 PNG 或 JPEG 图集，默认均匀取 12 帧、4 列、单格宽 256。可选 mode=scene 或显式 times 数组。",
+          "oneOf": [
+            {
+              "required": [
+                "id"
+              ]
+            },
+            {
+              "required": [
+                "file"
+              ]
+            }
+          ],
+          "properties": {
+            "action": {
+              "const": "media.contactSheet"
+            },
+            "cellWidth": {
+              "maximum": 640,
+              "minimum": 128,
+              "type": "integer"
+            },
+            "columns": {
+              "maximum": 12,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "count": {
+              "maximum": 96,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "file": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "minSceneMs": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "mode": {
+              "enum": [
+                "scene",
+                "uniform"
+              ],
+              "type": "string"
+            },
+            "output": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "start": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "threshold": {
+              "maximum": 100,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "times": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "action",
+            "output"
+          ],
+          "title": "media.contactSheet",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
           "description": "按大小和逐块内容摘要查重，保留原文件。",
           "properties": {
             "action": {
@@ -2131,6 +3261,59 @@
             "action"
           ],
           "title": "media.duplicates",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "按画面对比度、帧差、曝光及首路音频 RMS 给片段打 0–100 分。默认约 5 秒一段，最多抽样 64 段，返回前 5 段供复核。",
+          "oneOf": [
+            {
+              "required": [
+                "id"
+              ]
+            },
+            {
+              "required": [
+                "file"
+              ]
+            }
+          ],
+          "properties": {
+            "action": {
+              "const": "media.highlights"
+            },
+            "count": {
+              "maximum": 64,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "file": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "start": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "windowMs": {
+              "maximum": 600000,
+              "minimum": 250,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "media.highlights",
           "type": "object",
           "x-mutates": false
         },
@@ -2201,6 +3384,193 @@
         },
         {
           "additionalProperties": false,
+          "description": "id 或 file，按镜头中点提取代表画面（非编码 I 帧），默认最多 24 张。mode=uniform 均匀取样，也可传 times 毫秒数组。指定 output 后写入新目录，默认长边 640。",
+          "oneOf": [
+            {
+              "required": [
+                "id"
+              ]
+            },
+            {
+              "required": [
+                "file"
+              ]
+            }
+          ],
+          "properties": {
+            "action": {
+              "const": "media.keyframes"
+            },
+            "count": {
+              "maximum": 96,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "file": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "maxSize": {
+              "maximum": 3840,
+              "minimum": 32,
+              "type": "integer"
+            },
+            "minSceneMs": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "mode": {
+              "enum": [
+                "scene",
+                "uniform"
+              ],
+              "type": "string"
+            },
+            "output": {
+              "type": "string"
+            },
+            "start": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "threshold": {
+              "maximum": 100,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "times": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "media.keyframes",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "用本地 Windows OCR 读取屏幕文字。默认均匀采样 8 帧，也可传 times。返回每行文字、原片毫秒及相对原图左上角的归一化坐标。可指定系统已装语言标签。",
+          "oneOf": [
+            {
+              "required": [
+                "id"
+              ]
+            },
+            {
+              "required": [
+                "file"
+              ]
+            }
+          ],
+          "properties": {
+            "action": {
+              "const": "media.ocr"
+            },
+            "count": {
+              "maximum": 32,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "file": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "start": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "times": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "media.ocr",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "本地 OCR 检查邮箱、7 位以上数字或指定关键词，返回需复核的原始画面行框，不回显敏感内容。采样存在漏检，不能代替逐帧复核。",
+          "oneOf": [
+            {
+              "required": [
+                "id"
+              ]
+            },
+            {
+              "required": [
+                "file"
+              ]
+            }
+          ],
+          "properties": {
+            "action": {
+              "const": "media.privacy"
+            },
+            "count": {
+              "maximum": 32,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "file": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "keyword": {
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "start": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "times": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "media.privacy",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
           "description": "生成低清预览代理，divisor 为 2、4 或 8。",
           "properties": {
             "action": {
@@ -2226,7 +3596,7 @@
         },
         {
           "additionalProperties": false,
-          "description": "重新关联同类型、同尺寸和时长的本地文件。",
+          "description": "按指定序列（默认当前）的素材 ID 重新关联所有序列中的同一路径。离线估算素材核对已用区间后更新参数。",
           "properties": {
             "action": {
               "const": "media.relink"
@@ -2237,6 +3607,9 @@
             },
             "id": {
               "pattern": "\\S",
+              "type": "string"
+            },
+            "sequence": {
               "type": "string"
             }
           },
@@ -2316,6 +3689,172 @@
         },
         {
           "additionalProperties": false,
+          "description": "id 或 file，按原素材毫秒 [start,end) 检测镜头，返回 cuts 和 scenes。分数 0–100，阈值默认 10，镜头最短默认 350 毫秒。",
+          "oneOf": [
+            {
+              "required": [
+                "id"
+              ]
+            },
+            {
+              "required": [
+                "file"
+              ]
+            }
+          ],
+          "properties": {
+            "action": {
+              "const": "media.scenes"
+            },
+            "end": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "file": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "minSceneMs": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "start": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "threshold": {
+              "maximum": 100,
+              "minimum": 0.01,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "media.scenes",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "不区分大小写及空格，按 query 检索 OCR 行。scope=captions 检索当前工程的可见字幕并返回时间线区间，无需素材参数。",
+          "properties": {
+            "action": {
+              "const": "media.search"
+            },
+            "count": {
+              "maximum": 32,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "end": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "file": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "query": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "scope": {
+              "enum": [
+                "ocr",
+                "captions"
+              ],
+              "type": "string"
+            },
+            "start": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "times": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "action",
+            "query"
+          ],
+          "title": "media.search",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "分析时间线片段，返回可供 edit.applyPlan 使用的区间。默认 -38 dBFS、500 ms，保留两侧各 100 ms。",
+          "properties": {
+            "action": {
+              "const": "media.silence"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "minMs": {
+              "maximum": 60000,
+              "minimum": 60,
+              "type": "integer"
+            },
+            "paddingMs": {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "thresholdDb": {
+              "maximum": -6,
+              "minimum": -90,
+              "type": "number"
+            }
+          },
+          "required": [
+            "action",
+            "id"
+          ],
+          "title": "media.silence",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "按时间列出 T1 或指定文字轨文稿，glyphs=true 返回可见字的时间和 UTF-16 索引，timed=false 表示估算。words 指定按标点或空格分隔的口头禅。返回候选 ranges。",
+          "properties": {
+            "action": {
+              "const": "media.transcript"
+            },
+            "glyphs": {
+              "type": "boolean"
+            },
+            "track": {
+              "type": "string"
+            },
+            "words": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "media.transcript",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
           "description": "设置素材分组、标签和收藏。",
           "properties": {
             "action": {
@@ -2340,6 +3879,58 @@
             "id"
           ],
           "title": "media.update",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按已同步视频轨重建静音成片轨，保留主机位原声。cuts 传递从零开始的 {time,track} 列表，默认结束于主机位末尾。",
+          "properties": {
+            "action": {
+              "const": "multicam.cut"
+            },
+            "cuts": {
+              "type": "array"
+            },
+            "end": {
+              "maximum": 604800000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "master": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "cuts"
+          ],
+          "title": "multicam.cut",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "将 .lcfx 特效预设应用到同类片段，按时长调整关键帧。",
+          "properties": {
+            "action": {
+              "const": "preset.apply"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "id": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "file",
+            "id"
+          ],
+          "title": "preset.apply",
           "type": "object",
           "x-mutates": true
         },
@@ -2376,7 +3967,10 @@
             "fps": {
               "maximum": 120,
               "minimum": 1,
-              "type": "integer"
+              "type": "number"
+            },
+            "hardwareDecode": {
+              "type": "boolean"
             },
             "height": {
               "maximum": 8192,
@@ -2458,7 +4052,7 @@
         },
         {
           "additionalProperties": false,
-          "description": "检查缺失素材、字体、LUT、音流和同轨字幕重叠，返回 issues。",
+          "description": "检查全部序列的缺失素材、待确认媒体、字体、LUT、音流和同轨字幕重叠，返回带序列名的 issues。",
           "properties": {
             "action": {
               "const": "project.check"
@@ -2688,6 +4282,89 @@
         },
         {
           "additionalProperties": false,
+          "description": "读取系列制作报告，列出每行的状态、错误和输出。",
+          "properties": {
+            "action": {
+              "const": "queue.list"
+            },
+            "report": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "report"
+          ],
+          "title": "queue.list",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "请求在本集完成后暂停队列，可跨进程调用。",
+          "properties": {
+            "action": {
+              "const": "queue.pause"
+            },
+            "report": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "report"
+          ],
+          "title": "queue.pause",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "继续已暂停的队列，进程退出请使用 queue.retry。",
+          "properties": {
+            "action": {
+              "const": "queue.resume"
+            },
+            "report": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "report"
+          ],
+          "title": "queue.resume",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "读取上次报告，只重试失败或未完成的行。原报告保留，output 可指定新报告名。",
+          "properties": {
+            "action": {
+              "const": "queue.retry"
+            },
+            "output": {
+              "type": "string"
+            },
+            "report": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "report"
+          ],
+          "title": "queue.retry",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
           "description": "重做撤销的编辑。",
           "properties": {
             "action": {
@@ -2758,6 +4435,132 @@
           "title": "schema",
           "type": "object",
           "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "创建空序列并保留素材库，可 duplicate 复制当前序列，activate 默认开启。",
+          "properties": {
+            "action": {
+              "const": "sequence.create"
+            },
+            "activate": {
+              "type": "boolean"
+            },
+            "duplicate": {
+              "type": "boolean"
+            },
+            "name": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "name"
+          ],
+          "title": "sequence.create",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按主轨剪辑点插入另一序列的复合快照，默认追加，独立于后续修改。",
+          "properties": {
+            "action": {
+              "const": "sequence.insert"
+            },
+            "name": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "time": {
+              "maximum": 604800000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "action",
+            "name"
+          ],
+          "title": "sequence.insert",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "查看当前序列和各序列长度。",
+          "properties": {
+            "action": {
+              "const": "sequence.list"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "sequence.list",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "移除非活动序列。",
+          "properties": {
+            "action": {
+              "const": "sequence.remove"
+            },
+            "name": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "name"
+          ],
+          "title": "sequence.remove",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "重命名当前序列。",
+          "properties": {
+            "action": {
+              "const": "sequence.rename"
+            },
+            "name": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "name"
+          ],
+          "title": "sequence.rename",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "切换序列，自动保留当前序列。",
+          "properties": {
+            "action": {
+              "const": "sequence.switch"
+            },
+            "name": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "name"
+          ],
+          "title": "sequence.switch",
+          "type": "object",
+          "x-mutates": true
         },
         {
           "additionalProperties": false,
@@ -3013,6 +4816,28 @@
         },
         {
           "additionalProperties": false,
+          "description": "按 dictionary 对象的原词到新词映射批量修正。优先最长匹配，不级联替换。清除改动句的识别时间戳。",
+          "properties": {
+            "action": {
+              "const": "subtitle.dictionary"
+            },
+            "dictionary": {
+              "type": "object"
+            },
+            "track": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "dictionary"
+          ],
+          "title": "subtitle.dictionary",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
           "description": "按扩展名写入 SRT、ASS、VTT、LRC 或 TXT。track 默认为 T1，all 导出全部可见文字。",
           "properties": {
             "action": {
@@ -3033,6 +4858,36 @@
           "title": "subtitle.export",
           "type": "object",
           "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "启用逐字高亮（替换打字机动画），enabled=false 关闭。按 id 或包含 words 关键词的整句筛选，默认整条文字轨。单句可传相对于句首的 glyphMs 毫秒数组。",
+          "properties": {
+            "action": {
+              "const": "subtitle.highlight"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "glyphMs": {
+              "type": "array"
+            },
+            "id": {
+              "type": "string"
+            },
+            "track": {
+              "type": "string"
+            },
+            "words": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "subtitle.highlight",
+          "type": "object",
+          "x-mutates": true
         },
         {
           "additionalProperties": false,
@@ -3152,6 +5007,42 @@
         },
         {
           "additionalProperties": false,
+          "description": "检查文字轨（默认 T1）过快、过短、过长、相邻重复、重叠、字级时间以及自定义词典。默认 22 字、500 ms、12 字/秒。返回建议断句索引及修正文本。",
+          "properties": {
+            "action": {
+              "const": "subtitle.proofread"
+            },
+            "dictionary": {
+              "type": "object"
+            },
+            "limit": {
+              "maximum": 500,
+              "minimum": 2,
+              "type": "integer"
+            },
+            "maxCps": {
+              "maximum": 100,
+              "minimum": 0.5,
+              "type": "number"
+            },
+            "minMs": {
+              "maximum": 60000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "track": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "subtitle.proofread",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
           "description": "通过本地 Whisper 识别到 T1。默认混音，或选择 file、track、clip 之一。默认 language=auto、保护手工字幕。timed=true 请求词元高亮。外部文件的选区起点也作为工程字幕起点。",
           "properties": {
             "action": {
@@ -3221,6 +5112,38 @@
           "title": "subtitle.replace",
           "type": "object",
           "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "按独立录音轨在每句内的原始能量差，估计说话人。speakers 如 {\"A1\":\"主持人\",\"A2\":\"嘉宾\"}。低于 -42 dB 或差距小于 6 dB 时不给结论。不支持从同一混音中识别身份。",
+          "properties": {
+            "action": {
+              "const": "subtitle.speakers"
+            },
+            "marginDb": {
+              "maximum": 40,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            "minDb": {
+              "maximum": -1,
+              "minimum": -90,
+              "type": "number"
+            },
+            "speakers": {
+              "type": "object"
+            },
+            "track": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "speakers"
+          ],
+          "title": "subtitle.speakers",
+          "type": "object",
+          "x-mutates": false
         },
         {
           "additionalProperties": false,
@@ -3347,6 +5270,33 @@
         },
         {
           "additionalProperties": false,
+          "description": "按本地 JSON 表精确匹配整句，在独立译文轨同步添加字幕（默认 T1 → T2）。table 或 file 二选一，格式为原句到译文的对象。保留原文与已有译文，unmatched 返回缺失或位置冲突。无需模型，不在线翻译。",
+          "properties": {
+            "action": {
+              "const": "subtitle.translate"
+            },
+            "file": {
+              "type": "string"
+            },
+            "table": {
+              "type": "object"
+            },
+            "target": {
+              "type": "string"
+            },
+            "track": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "subtitle.translate",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
           "description": "校对单条字幕或标题的时间、文字或样式。只改 start 时保留时长。",
           "properties": {
             "action": {
@@ -3447,6 +5397,137 @@
           "title": "subtitle.update",
           "type": "object",
           "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "用 values 填充 JSON 或 .lctpl 模板，新建当前会话工程并执行模板操作。",
+          "properties": {
+            "action": {
+              "const": "template.apply"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "values": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "action",
+            "file"
+          ],
+          "title": "template.apply",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "校验 file JSON 任务并保存模板，省略 file 则将当前工程另存为 .lctpl。占位符写为 {{变量名}}。",
+          "properties": {
+            "action": {
+              "const": "template.create"
+            },
+            "file": {
+              "type": "string"
+            },
+            "output": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "output"
+          ],
+          "title": "template.create",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "在主轨开头插入 .lctpl 或 .lcproj，并同步移动其他轨道。",
+          "properties": {
+            "action": {
+              "const": "template.intro"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "values": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "action",
+            "file"
+          ],
+          "title": "template.intro",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "在主轨末尾追加 .lctpl 或 .lcproj。",
+          "properties": {
+            "action": {
+              "const": "template.outro"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "values": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "action",
+            "file"
+          ],
+          "title": "template.outro",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "替换当前工程字幕与标题中的 {{变量名}}。",
+          "properties": {
+            "action": {
+              "const": "template.replace"
+            },
+            "values": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "action",
+            "values"
+          ],
+          "title": "template.replace",
+          "type": "object",
+          "x-mutates": true
+        },
+        {
+          "additionalProperties": false,
+          "description": "列出任务或工程模板中的变量名。",
+          "properties": {
+            "action": {
+              "const": "template.variables"
+            },
+            "file": {
+              "pattern": "\\S",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "file"
+          ],
+          "title": "template.variables",
+          "type": "object",
+          "x-mutates": false
         },
         {
           "additionalProperties": false,
@@ -3871,6 +5952,88 @@
           "title": "version",
           "type": "object",
           "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "按字幕合成单声道 WAV，默认 T1，保留首尾时间。可传 clips 片段 ID 数组逐句匹配现有配音，替代 SAPI。超长句自动加速（最多 4 倍），不支持重叠的字幕。",
+          "properties": {
+            "action": {
+              "const": "voice.dub"
+            },
+            "clips": {
+              "type": "array"
+            },
+            "output": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "rate": {
+              "maximum": 10,
+              "minimum": -10,
+              "type": "integer"
+            },
+            "track": {
+              "type": "string"
+            },
+            "voice": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "output"
+          ],
+          "title": "voice.dub",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "列出 Windows 本地 SAPI 音色及语言。未安装时返回空列表。",
+          "properties": {
+            "action": {
+              "const": "voice.list"
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "title": "voice.list",
+          "type": "object",
+          "x-mutates": false
+        },
+        {
+          "additionalProperties": false,
+          "description": "将纯文本用本机音色合成为 16 kHz 单声道 WAV，voice 使用 voice.list 的 id，默认第一个音色。",
+          "properties": {
+            "action": {
+              "const": "voice.speak"
+            },
+            "output": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "rate": {
+              "maximum": 10,
+              "minimum": -10,
+              "type": "integer"
+            },
+            "text": {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "voice": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "output",
+            "text"
+          ],
+          "title": "voice.speak",
+          "type": "object",
+          "x-mutates": false
         }
       ]
     }
@@ -3890,10 +6053,21 @@
               "properties": {
                 "action": {
                   "enum": [
+                    "batch.run",
                     "cancel",
+                    "desktop.apply",
+                    "desktop.frame",
+                    "desktop.inspect",
+                    "desktop.seek",
+                    "desktop.status",
                     "dry-run",
                     "interactive",
+                    "mcp",
                     "progress",
+                    "queue.list",
+                    "queue.pause",
+                    "queue.resume",
+                    "queue.retry",
                     "run",
                     "validate"
                   ]

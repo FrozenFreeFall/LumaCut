@@ -87,7 +87,7 @@ void setSize(const Project &p,const Args &a,ExportOptions &o)
 {
     o.width=a["width"].toInt(o.width ? o.width : p.width);
     o.height=a["height"].toInt(o.height ? o.height : p.height);
-    o.fps=a["fps"].toInt(o.fps ? o.fps : p.fps);
+    o.fps=normalizedFps(a["fps"].toDouble(o.fps ? o.fps : p.fps));
     if ((o.width%2) || (o.height%2)) fail("INVALID_SIZE","画面宽高必须为偶数。");
 }
 
@@ -343,6 +343,7 @@ QJsonObject movie(Context &ctx,const Args &a)
     o.encoder=a["encoder"].toString(ext=="webm"?"libvpx-vp9":"libx264");
     o.preset=a["preset"].toString(o.preset);
     o.fallback=a["fallback"].toBool(true);
+    o.hardwareDecode=a["hardwareDecode"].toBool();
     o.crf=a["crf"].toInt(o.crf);
     o.videoKbps=a["videoKbps"].toInt(o.videoKbps);
     o.audioKbps=a["audioKbps"].toInt(o.audioKbps);
@@ -524,7 +525,7 @@ void registerRendering(Registry &r)
 
     Params video=dimensions;
     video.insert(range);
-    video.insert(Params{{"fps","int[1,120]"},{"fallback","bool"},{"subtitles","enum(burn|external|embed|omit)"}});
+    video.insert(Params{{"fps","number[1,120]"},{"fallback","bool"},{"hardwareDecode","bool"},{"subtitles","enum(burn|external|embed|omit)"}});
     auto preview=video;
     preview.insert("encoder","enum(libx264|h264_nvenc|h264_qsv|h264_amf|hevc_nvenc|hevc_qsv|hevc_amf|av1_nvenc|av1_qsv|av1_amf)");
     r.add("preview","生成 MP4 预览。默认长边不超过 960，支持 start/end 或 marked=true 使用工程入出点。",preview,movie,false);

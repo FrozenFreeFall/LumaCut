@@ -94,9 +94,17 @@ try {
             }
         }
         Copy-Item -LiteralPath "README.md","LICENSE","LumaCut-Windows.png","THIRD_PARTY.md","CLI.md","SKILL.md","schema.json" -Destination $dest -Force
+        # Keep the offline manual, real UI screenshots and exercise together with README.md.
+        $guideDir = Join-Path $dest "docs"
+        $imageDir = Join-Path $guideDir "images"
+        $practiceDir = Join-Path $guideDir "practice"
+        New-Item -ItemType Directory -Path $imageDir,$practiceDir -Force | Out-Null
+        Copy-Item -LiteralPath "docs\guide.html" -Destination $guideDir -Force
+        Get-ChildItem -LiteralPath "docs\images" -File -Filter "*.png" | Copy-Item -Destination $imageDir -Force
+        Copy-Item -LiteralPath "docs\practice\title-card.mp4","docs\practice\first-light.srt","docs\practice\result.mp4" -Destination $practiceDir -Force
         $exampleDir = Join-Path $dest "examples"
         New-Item -ItemType Directory -Path $exampleDir -Force | Out-Null
-        Get-ChildItem -LiteralPath "examples" -Filter "*.json" -File | Copy-Item -Destination $exampleDir -Force
+        Get-ChildItem -LiteralPath "examples" -File | Where-Object { $_.Extension -in ".json",".csv" } | Copy-Item -Destination $exampleDir -Force
         $licenseDir = Join-Path $dest "licenses"
         New-Item -ItemType Directory -Path $licenseDir -Force | Out-Null
         Get-ChildItem -LiteralPath "packaging\licenses" -Filter "*.txt" -File | Copy-Item -Destination $licenseDir -Force

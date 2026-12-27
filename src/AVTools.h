@@ -1,5 +1,6 @@
 #pragma once
 #include "Types.h"
+#include <functional>
 
 class Editor;
 class QMenu;
@@ -16,4 +17,6 @@ struct Envelope {
     QVector<qint64> onsets() const;
     int offset(const Envelope &other, double &confidence) const;
 };
+bool readEnvelope(const Clip &clip,Envelope &result,QString &error,bool shortSample,
+                  const std::function<bool(int)> &advance={});
 }

@@ -20,6 +20,12 @@ description: 用本机 LumaCut 命令行完成素材整理、时间线剪辑、�
 - 检查响应的 `success` 和进程退出码。失败时按 `error.index`、`error.action`、`error.code` 定位。批任务失败后核对会话和输出，再重试整组。遇到文件版本冲突保留现有工作，读取新版本或另存，禁止绕过锁。
 - 查询和取消使用第二个进程，在相同目录、相同会话分别调用 `progress --job 名称` 和 `cancel --job 名称`。等待原进程返回，130 代表已取消。
 
+## AI 联动及批量制作
+
+- MCP 仅调用 `tools/list` 中实际开放的工具。先调用 `desktop.inspect`，保留当前 `revision`，只从 `availableEdits` 选操作。`desktop.apply` 使用 `edits` 数组。先预演核对 `changes`，提交后检查 `desktop.status`。若工程已变更，丢弃原方案并重新读取。请勿记录或传播连接码。
+- 粗剪前检查 `media.transcript`、`media.scenes` 或 `media.silence` 返回的区间。OCR、模糊检测和高光分数仅供选段参考。合并多次波纹删除时按同一份原始时间线一次性提交，避免后续时间偏移。用 `edit.diff --checkpoint` 核对时长和受影响片段。
+- `batch.run` 与 `queue.retry` 的每行独立提交，必须核对逐集状态。`exchange.import` 和 `exchange.export` 有格式差异，保留 `.lcproj` 并报告实际丢失的效果和离线素材。
+
 ## 交付前复核
 
 1. 检查 `project.check` 的 ok 和 issues，核对 `inspect --scope summary` 的时长、画幅、轨数和工程路径。语音识别使用本地模型，专有名词、数字和分段需要逐条核对。双语字幕使用给定译文。

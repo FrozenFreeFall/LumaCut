@@ -36,6 +36,14 @@ protected:
     void keyPressEvent(QKeyEvent *) override;
 private:
     friend void installAVTools(Editor *,QMenu *);
+    friend void installVoiceTools(Editor *,QMenu *);
+    friend void installPaperEdit(Editor *,QMenu *);
+    friend void installSeriesTools(Editor *,QMenu *);
+    friend class LiveBridge;
+    friend void installInsights(Editor *,QMenu *);
+    friend void installGrading(Editor *,QMenu *);
+    friend class ProStudio;
+    quint64 liveRevision=0;
     friend void installSubtitleTools(Editor *,QMenu *);
     void installStudioMenu(QMenu *menu);
     void manageTracks();

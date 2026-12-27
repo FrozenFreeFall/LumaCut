@@ -14,6 +14,39 @@ namespace cli {
     throw Error{code,message,-1,{}};
 }
 
+// Set once at MCP process startup. Ordinary CLI and desktop sessions are unaffected.
+namespace { QString limitedRoot; }
+void setWorkspaceLimit(const QString &root) { limitedRoot=root; }
+void workspacePath(const QString &path) {
+    if(limitedRoot.isEmpty()) return;
+    auto reject=[] {fail("OUTSIDE_WORKSPACE","路径必须位于 MCP 工作目录内，且不能经过文件链接");};
+    if (path.isEmpty() || path.contains(QChar::Null)) reject();
+    QString native=QDir::fromNativeSeparators(path);
+#ifdef Q_OS_WIN
+    if (native.startsWith("//") || native.mid(2).contains(':') ||
+        (native.contains(':') && !QDir::isAbsolutePath(native))) reject();
+#endif
+    const QDir root(limitedRoot);
+    const auto full=QFileInfo(native).absoluteFilePath();
+    auto inside=[&](const QString &s) {
+        auto relative=root.relativeFilePath(s);
+        return !QDir::isAbsolutePath(relative) && relative!=".." && !relative.startsWith("../");
+    };
+    if(!inside(full) || native.split('/').contains("..")) reject();
+    auto cur=root;
+    for(const auto &part:root.relativeFilePath(full).split('/',Qt::SkipEmptyParts)) {
+        QFileInfo fi(cur.filePath(part));
+        if(fi.isSymLink() || fi.isJunction() || (fi.exists() && !inside(fi.canonicalFilePath()))) reject();
+        cur=QDir(fi.absoluteFilePath());
+    }
+}
+void checkWorkspace(const Project &p) {
+    if(limitedRoot.isEmpty()) return;
+    for(const auto &sequence:p.sequences) if(sequence) checkWorkspace(*sequence);
+    for(const auto &m:p.library) workspacePath(m.path);
+    for(const auto &c:p.clips) if(!c.lut.isEmpty()) workspacePath(c.lut);
+}
+
 QString absolute(QString path) {
     if (path.trimmed().isEmpty() || path.contains(QChar::Null))
         fail("INVALID_PATH","路径不能为空或含空字符");
@@ -124,6 +157,13 @@ Registry::Registry() {
     registerEditing(*this);
     registerEffects(*this);
     registerRendering(*this);
+    registerPaperEdit(*this);
+    registerVoiceTools(*this);
+    registerAnalysis(*this);
+    registerSeries(*this);
+    registerLive(*this);
+    registerPro(*this);registerGrading(*this);
+    registerExchange(*this);
 }
 void Registry::add(QString name,QString description,Fields fields,Handler handler,bool mutates) {
     if (commands.contains(name)) fail("INTERNAL","命令重复注册 "+name);
@@ -164,13 +204,14 @@ QJsonObject Registry::schema(QString name) const {
         }
         QJsonObject node{{"type","object"},{"title",i.key()},{"description",i->description},
             {"properties",props},{"required",required},{"additionalProperties",false},{"x-mutates",i->mutates}};
-        if (!i->handler) transport.append(i.key());
+        if (!i->handler || standalone(i.key())) transport.append(i.key());
         auto either=[](QString a,QString b) {
             return QJsonArray{QJsonObject{{"required",QJsonArray{a}}},QJsonObject{{"required",QJsonArray{b}}}};
         };
         if (props.contains("ids") && props.contains("id") && i.key().startsWith("clip."))
             node["oneOf"]=either("id","ids");
-        if (i.key()=="media.info") node["oneOf"]=either("id","file");
+        if (i.key().startsWith("media.") && props.contains("id") && props.contains("file") &&
+            i.key()!="media.import" && i.key()!="media.relink" && i.key()!="media.search") node["oneOf"]=either("id","file");
         choices.append(node);
     }
     if (!name.isEmpty()) return choices.first().toObject();

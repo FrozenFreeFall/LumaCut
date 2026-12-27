@@ -129,23 +129,82 @@ bool runTask(QWidget *window, const QString &title, Work work)
     return !stop.load();
 }
 
+// Inactive sequences are immutable snapshots shared with undo history. Visit
+// them once and replace only those changed by the requested operation.
+template<class Visit>
+void visitSequences(const Project &project,Visit visit)
+{
+    visit(project);
+    for (const auto &sequence:project.sequences)
+        if (sequence) visit(*sequence);
+}
+template<class Edit>
+void editSequences(Project &project,Edit edit)
+{
+    edit(project);
+    for (auto &sequence:project.sequences) {
+        if (!sequence) continue;
+        Project copy=*sequence;
+        if (edit(copy)) sequence=std::make_shared<const Project>(std::move(copy));
+    }
+}
+QString resourceKey(const QString &path)
+{
+    if (path.isEmpty()) return {};
+    auto key=QDir::cleanPath(path);
+#ifdef Q_OS_WIN
+    key=key.toCaseFolded();
+#endif
+    return key;
+}
 QStringList resources(const Project &project)
 {
     QStringList result;
-    for (const auto &m : project.library) result << m.path;
-    for (const auto &c : project.clips)
-        if (!c.lut.isEmpty() && !result.contains(c.lut)) result << c.lut;
+    QSet<QString> files;
+    auto append=[&](const QString &path) {
+        const auto key=resourceKey(path);
+        if (!key.isEmpty() && !files.contains(key)) {
+            files.insert(key);
+            result.append(path);
+        }
+    };
+    visitSequences(project,[&](const Project &sequence) {
+        for (const auto &m:sequence.library) append(m.path);
+        for (const auto &c:sequence.clips) append(c.lut);
+    });
     return result;
 }
 
-void mapResources(Project &project, const QHash<QString,QString> &paths)
+void mapResources(Project &project, const QHash<QString,QString> &paths,
+                  const QHash<QString,Media> &resolved={})
 {
-    for (auto &media : project.library)
-        media.path = paths.value(media.path,media.path);
-    for (auto &clip : project.clips) {
-        clip.media.path = paths.value(clip.media.path,clip.media.path);
-        clip.lut = paths.value(clip.lut,clip.lut);
-    }
+    QHash<QString,QString> mapping;
+    for (auto it=paths.cbegin();it!=paths.cend();++it)
+        mapping.insert(resourceKey(it.key()),it.value());
+    editSequences(project,[&](Project &sequence) {
+        bool changed=false;
+        auto remap=[&](QString &path) {
+            const auto it=mapping.constFind(resourceKey(path));
+            if (it==mapping.cend()) return;
+            path=it.value();
+            changed=true;
+        };
+        auto remapMedia=[&](Media &m) {
+            const auto found=resolved.constFind(resourceKey(m.path));
+            if (m.estimated && found!=resolved.cend()) {
+                auto actual=found.value();
+                actual.id=m.id;actual.tags=m.tags;actual.folder=m.folder;actual.favorite=m.favorite;
+                m=std::move(actual);
+                changed=true;
+            } else remap(m.path);
+        };
+        for (auto &media:sequence.library) remapMedia(media);
+        for (auto &clip:sequence.clips) {
+            if (!clip.isText()) remapMedia(clip.media);
+            remap(clip.lut);
+        }
+        return changed;
+    });
 }
 }
 
@@ -293,8 +352,25 @@ void ProjectTools::relink(const Project &p)
 {
     QStringList missing;
     QSet<QString> wanted;
+    QHash<QString,QList<Media>> originals;
+    QHash<QString,qint64> requiredUntil;
+    QSet<QString> needsAudio;
+    QSet<QString> used;
+    visitSequences(p,[&](const Project &sequence) {
+        for (const auto &m:sequence.library) {
+            if (!m.estimated && QFileInfo(m.path).isFile()) used.insert(m.path.toCaseFolded());
+            else originals[resourceKey(m.path)].append(m);
+        }
+        for (const auto &clip:sequence.clips) {
+            if (clip.isText() || !clip.media.estimated) continue;
+            const auto key=resourceKey(clip.media.path);
+            const auto end=clip.freeze?clip.inMs+1:clip.outMs;
+            requiredUntil[key]=qMax(requiredUntil.value(key),end);
+            if (clip.isAudio()) needsAudio.insert(key);
+        }
+    });
     for (const auto &file : resources(p)) {
-        if (!QFileInfo(file).isFile()) {
+        if (originals.contains(resourceKey(file)) || !QFileInfo(file).isFile()) {
             missing.append(file);
             wanted.insert(QFileInfo(file).fileName().toCaseFolded());
         }
@@ -315,8 +391,6 @@ void ProjectTools::relink(const Project &p)
         }
     })) return;
     QHash<QString,QString> candidates;
-    QSet<QString> used;
-    for (const auto &m : p.library) if (QFileInfo(m.path).isFile()) used.insert(m.path.toCaseFolded());
     for (const auto &old : std::as_const(missing)) {
         const auto choices = found.value(QFileInfo(old).fileName().toCaseFolded());
         QString path;
@@ -333,21 +407,31 @@ void ProjectTools::relink(const Project &p)
         used.insert(path.toCaseFolded());
     }
     QHash<QString,QString> valid;
+    QHash<QString,Media> resolved;
     QStringList failures;
     if (!candidates.isEmpty() && !runTask(window_,tr("正在核对素材类型、尺寸和时长…"),[&](const Stop &stop){
         for (auto it = candidates.cbegin(); it != candidates.cend() && !stop.load(); ++it) {
-            const int index = p.mediaIndex(it.key());
+            const auto key=resourceKey(it.key());
+            const auto matches=originals.value(key);
             bool ok = false;
-            if (index < 0) {
+            if (matches.isEmpty()) {
                 ok = QFileInfo(it.key()).suffix().compare(QFileInfo(it.value()).suffix(),Qt::CaseInsensitive) == 0;
             } else {
-                const auto &old = p.library.at(index);
                 const auto result = readMedia(it.value());
                 const auto &media = result.media;
-                ok = result.error.isEmpty() && old.kind == media.kind &&
-                     old.width == media.width && old.height == media.height &&
-                     old.hasAudio == media.hasAudio &&
-                     (old.kind == MediaKind::Image || old.durationMs == media.durationMs);
+                ok=result.error.isEmpty();
+                for (const auto &old:matches) {
+                    if (old.estimated) {
+                        ok=ok && old.kind==media.kind && (!needsAudio.contains(key) || media.hasAudio) &&
+                            (media.kind==MediaKind::Image || media.durationMs>=requiredUntil.value(key));
+                        continue;
+                    }
+                    ok=ok && old.kind==media.kind &&
+                        old.width==media.width && old.height==media.height &&
+                        old.hasAudio==media.hasAudio &&
+                        (old.kind==MediaKind::Image || old.durationMs==media.durationMs);
+                }
+                if (ok) resolved.insert(key,media);
             }
             if (ok) valid.insert(it.key(),it.value());
             else failures << QFileInfo(it.key()).fileName();
@@ -368,17 +452,27 @@ void ProjectTools::relink(const Project &p)
     confirm.setDetailedText(details.join("\n"));
     if (confirm.exec() != QMessageBox::Yes) return;
     Project next = p;
-    mapResources(next,valid);
+    mapResources(next,valid,resolved);
+    QString error;
+    if (next.serialize("relink.lcproj",error).isEmpty()) {
+        QMessageBox::warning(window_,tr("未能重连"),error);
+        return;
+    }
     emit relinked(next);
 }
 
 void ProjectTools::pack(const Project &input,bool usedOnly)
 {
     Project p=input;
-    QSet<QString> used;
-    for (const auto &c:input.clips) if (!c.isText()) used.insert(c.media.path);
-    // Offline unused entries must never prevent archiving a playable timeline.
-    p.library.removeIf([&](const Media &m){return !used.contains(m.path) && (usedOnly || !QFileInfo(m.path).isFile());});
+    editSequences(p,[&](Project &sequence) {
+        QSet<QString> used;
+        for (const auto &c:std::as_const(sequence.clips))
+            if (!c.isText()) used.insert(resourceKey(c.media.path));
+        // Offline unused entries must never prevent archiving a playable timeline.
+        return sequence.library.removeIf([&](const Media &m){
+            return !used.contains(resourceKey(m.path)) && (usedOnly || !QFileInfo(m.path).isFile());
+        })>0;
+    });
     const auto root = QFileDialog::getExistingDirectory(window_,tr("选择工程包存放目录（将创建独立子目录）"));
     if (root.isEmpty()) return;
     const auto target = QDir(root).filePath("LumaCut-" + uniqueName().left(23));

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(LumaCut VERSION 2.1.0 LANGUAGES CXX)
+project(LumaCut VERSION 2.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -26,13 +26,28 @@ add_library(luma_ui STATIC
 target_link_libraries(luma_ui PUBLIC luma_core Qt6::Widgets Qt6::Network Qt6::Multimedia
     Qt6::MultimediaWidgets Qt6::Concurrent PRIVATE Qt6::OpenGLWidgets)
 if(WIN32)
-    target_link_libraries(luma_ui PRIVATE ole32 uuid user32)
+    target_link_libraries(luma_ui PRIVATE ole32 uuid user32 sapi)
 endif()
 
 qt_add_executable(LumaCut WIN32 src/main.cpp)
 target_link_libraries(LumaCut PRIVATE luma_ui)
+# Keep the offline guide's relative links working when running from the build tree.
+add_custom_target(luma_guide
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/docs" "$<TARGET_FILE_DIR:LumaCut>/docs"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/examples" "$<TARGET_FILE_DIR:LumaCut>/examples"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/LumaCut-Windows.png" "$<TARGET_FILE_DIR:LumaCut>"
+    VERBATIM)
+add_dependencies(LumaCut luma_guide)
 file(GLOB cli_sources CONFIGURE_DEPENDS cli/*.cpp cli/*.h)
-add_executable(LumaCut-CLI ${cli_sources})
+list(FILTER cli_sources EXCLUDE REGEX "/(main|Mcp)\\.cpp$")
+target_sources(luma_ui PRIVATE ${cli_sources})
+target_include_directories(luma_ui PUBLIC cli)
+target_compile_definitions(luma_ui PRIVATE LUMA_VERSION="${PROJECT_VERSION}")
+if(TARGET Qt6::CorePrivate AND Qt6_VERSION VERSION_GREATER_EQUAL 6.8)
+    target_link_libraries(luma_ui PRIVATE Qt6::CorePrivate)
+    target_compile_definitions(luma_ui PRIVATE LUMA_HAS_QZIP)
+endif()
+add_executable(LumaCut-CLI cli/main.cpp cli/Mcp.cpp)
 target_link_libraries(LumaCut-CLI PRIVATE luma_ui)
 target_compile_definitions(LumaCut-CLI PRIVATE LUMA_VERSION="${PROJECT_VERSION}")
 if(WIN32)
@@ -57,6 +72,11 @@ if(BUILD_TESTING)
             target_link_libraries(test_${name} PRIVATE luma_core)
         else()
             target_link_libraries(test_${name} PRIVATE luma_ui)
+        endif()
+        if(name STREQUAL "live")
+            add_dependencies(test_live LumaCut-CLI)
+        elseif(name STREQUAL "studio")
+            add_dependencies(test_studio luma_guide)
         endif()
         add_test(NAME ${name} COMMAND test_${name})
         set_tests_properties(${name} PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120

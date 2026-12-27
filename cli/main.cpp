@@ -1,4 +1,5 @@
 #include "Cli.h"
+#include "Mcp.h"
 #include <QDir>
 #include <QGuiApplication>
 #include <QJsonDocument>
@@ -104,6 +105,7 @@ int run(QStringList args) {
             if (flag=="--session") session=value;else job=value;
         } else ++i;
     }
+    if (args.value(0)=="mcp") return serveMcp(reg,args.mid(1),session,dry,print);
     auto a=reg.arguments(args);
     if (a["action"]=="interactive") {
         reg.validate(a);

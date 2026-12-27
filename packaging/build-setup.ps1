@@ -9,7 +9,7 @@ try {
     $src=(Resolve-Path -LiteralPath $DeployDir).Path
     $pack=Join-Path $base 'build\packaging'
     New-Item -ItemType Directory -Path $pack -Force | Out-Null
-    $installer=Join-Path $base 'dist\LumaCut-2.1.0-Setup.exe'
+    $installer=Join-Path $base 'dist\LumaCut-2.2.0-Setup.exe'
     $archive=Join-Path $pack 'payload.zip'
     $options=@('/nologo','/target:winexe','/optimize+','/platform:x64','/codepage:65001',
         '/r:System.IO.Compression.dll','/r:System.IO.Compression.FileSystem.dll','/r:Microsoft.CSharp.dll','/r:System.Web.Extensions.dll',
@@ -26,7 +26,11 @@ try {
                 'CLI.md','SKILL.md','schema.json','ffmpeg.exe','ffprobe.exe') -or
             $_.Name -match '^(Qt6\w+|D3Dcompiler_47|libgcc_s_seh-1|libstdc\+\+-6|libwinpthread-1|avcodec-\d+|avformat-\d+|avutil-\d+|swresample-\d+|swscale-\d+)\.dll$'
         }
-        $files+=Get-ChildItem -LiteralPath (Join-Path $src 'examples') -Filter '*.json' -File
+        $files+=Get-ChildItem -LiteralPath (Join-Path $src 'examples') -File | Where-Object { $_.Extension -in '.json','.csv' }
+        foreach ($guide in @('docs\guide.html','docs\practice\title-card.mp4','docs\practice\first-light.srt','docs\practice\result.mp4')) {
+            $files+=Get-Item -LiteralPath (Join-Path $src $guide)
+        }
+        $files+=Get-ChildItem -LiteralPath (Join-Path $src 'docs\images') -Filter '*.png' -File
         foreach($dir in $dirs) {
             $sub=Join-Path $src $dir
             if (Test-Path -LiteralPath $sub) {

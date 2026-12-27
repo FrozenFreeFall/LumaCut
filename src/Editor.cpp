@@ -66,6 +66,7 @@ void Editor::change(Project next, int index, qint64 position, const QString &lab
 }
 
 void Editor::apply(const Project &next, int index, qint64 position) {
+    ++liveRevision;
     const bool libraryChanged = project.library.constData() != next.library.constData();
     project = next;
     for (int i=0;i<project.clips.size();++i) {
